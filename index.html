@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ワシズクリーニング 料金計算ツール</title>
+  <title>クリーニング料金計算ツール</title>
   <style>
     :root {
       --bg: #f4f7fa;
@@ -17,7 +17,6 @@
       --primary-soft: #e0f2fe;
       --danger: #dc2626;
       --danger-soft: #fee2e2;
-      --success: #0f766e;
       --bar-h: 112px;
       --radius: 14px;
     }
@@ -177,7 +176,7 @@
 
     .summary-box {
       width: 100%;
-      min-height: 92px;
+      min-height: 112px;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
@@ -219,11 +218,6 @@
       color: var(--primary-dark);
     }
 
-    .bar-actions {
-      display: flex;
-      gap: 8px;
-    }
-
     .toast {
       position: fixed;
       left: 50%;
@@ -250,38 +244,36 @@
     <header>
       <div>
         <h1>クリーニング料金計算ツール</h1>
-        <div class="sub">16品目・オプション・後払いしみ抜き・コピー対応</div>
+        <div class="sub">税込・シミは確認・オプション点数指定・コピー対応</div>
       </div>
       <button type="button" class="btn btn-danger" id="resetBtn">リセット</button>
     </header>
 
     <section class="card">
-      <div class="section-title">品目（税込目安・必要に応じて編集可）</div>
+      <div class="section-title">品目（税込）</div>
       <div class="grid" id="itemsGrid"></div>
     </section>
 
     <section class="card">
-      <div class="section-title">オプション・加工</div>
+      <div class="section-title">オプション・加工（点数ごとに加算・税込）</div>
+      <div class="grid" id="optionsGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">確認・別精算チェック</div>
       <div class="toggle-row">
         <div>
-          <div class="item-name">撥水加工（+550円 / 点）</div>
-          <div class="item-price">選択中の合計点数に適用</div>
-        </div>
-        <input type="checkbox" id="waterproofCheck" style="width:22px;height:22px;" />
-      </div>
-      <div class="toggle-row">
-        <div>
-          <div class="item-name">デラックス仕上げ（+880円 / 点）</div>
-          <div class="item-price">選択中の合計点数に適用</div>
-        </div>
-        <input type="checkbox" id="deluxeCheck" style="width:22px;height:22px;" />
-      </div>
-      <div class="toggle-row">
-        <div>
-          <div class="item-name">しみ抜き（後払い・別精算）</div>
+          <div class="item-name">しみ抜き（後払い・500〜3,000円）</div>
           <div class="item-price">合計金額には含めず、控え文言に追記</div>
         </div>
         <input type="checkbox" id="stainLaterCheck" style="width:22px;height:22px;" />
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="item-name">シミは確認</div>
+          <div class="item-price">控え文言に確認メモを追記</div>
+        </div>
+        <input type="checkbox" id="stainConfirmCheck" checked style="width:22px;height:22px;" />
       </div>
     </section>
 
@@ -294,12 +286,10 @@
   <div class="bottom-bar">
     <div class="bottom-inner">
       <div>
-        <div class="total-label">合計（<span id="totalCount">0</span>点）</div>
+        <div class="total-label">合計（衣類 <span id="totalCount">0</span>点）</div>
         <div class="total-price" id="totalPrice">¥0</div>
       </div>
-      <div class="bar-actions">
-        <button type="button" class="btn btn-primary" id="copyBtn">要約コピー</button>
-      </div>
+      <button type="button" class="btn btn-primary" id="copyBtn">要約コピー</button>
     </div>
   </div>
 
@@ -316,7 +306,7 @@
       { id: "blazer", name: "ブレザー・ジャケット", price: 990 },
       { id: "suit_set", name: "スーツ上下", price: 1540 },
       { id: "knit", name: "セーター・カーディガン", price: 770 },
-      { id: "onepiece", name: "ワンピース", price: 1210 },
+      { id: "onepiece", name: "ワンピース", price: 2100 },
       { id: "coat", name: "コート", price: 1650 },
       { id: "down", name: "ダウンジャケット", price: 2420 },
       { id: "jumper", name: "ジャンパー・ブルゾン", price: 1320 },
@@ -325,11 +315,24 @@
       { id: "other", name: "その他衣類", price: 880 }
     ];
 
-    const state = Object.fromEntries(ITEMS.map((item) => [item.id, 0]));
+    const OPTIONS = [
+      { id: "opt_brand", name: "ハイブランド", price: 1000, note: "+¥1,000 / 点" },
+      { id: "opt_mat_500", name: "素材（絹・カシミア・麻）+500", price: 500, note: "+¥500 / 点" },
+      { id: "opt_mat_1000", name: "素材（絹・カシミア・麻）+1,000", price: 1000, note: "+¥1,000 / 点" },
+      { id: "opt_pleats", name: "プリーツ", price: 500, note: "+¥500 / 点" },
+      { id: "opt_fur", name: "ファー", price: 2000, note: "+¥2,000 / 点" },
+      { id: "opt_beads", name: "ビーズ（デリケート・単品・手洗い）", price: 2000, note: "+¥2,000 / 点" },
+      { id: "opt_waterproof", name: "撥水加工", price: 550, note: "+¥550 / 点" },
+      { id: "opt_deluxe", name: "デラックス仕上げ", price: 880, note: "+¥880 / 点" }
+    ];
+
+    const itemState = Object.fromEntries(ITEMS.map((item) => [item.id, 0]));
+    const optState = Object.fromEntries(OPTIONS.map((opt) => [opt.id, 0]));
+
     const itemsGrid = document.getElementById("itemsGrid");
-    const waterproofCheck = document.getElementById("waterproofCheck");
-    const deluxeCheck = document.getElementById("deluxeCheck");
+    const optionsGrid = document.getElementById("optionsGrid");
     const stainLaterCheck = document.getElementById("stainLaterCheck");
+    const stainConfirmCheck = document.getElementById("stainConfirmCheck");
     const summaryText = document.getElementById("summaryText");
     const totalCountEl = document.getElementById("totalCount");
     const totalPriceEl = document.getElementById("totalPrice");
@@ -346,102 +349,108 @@
       showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
-    function renderItems() {
-      itemsGrid.innerHTML = "";
-      ITEMS.forEach((item) => {
+    function renderList(container, list, prefix) {
+      container.innerHTML = "";
+      list.forEach((entry) => {
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
           <div>
-            <div class="item-name">${item.name}</div>
-            <div class="item-price">${formatYen(item.price)} / 点</div>
+            <div class="item-name">${entry.name}</div>
+            <div class="item-price">${entry.note ? entry.note : formatYen(entry.price) + " / 点"}</div>
           </div>
           <div class="qty-box">
-            <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}">-</button>
-            <input type="number" min="0" class="qty-input" data-id="${item.id}" value="0" />
-            <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+            <button type="button" class="qty-btn" data-type="${prefix}" data-action="dec" data-id="${entry.id}">-</button>
+            <input type="number" min="0" class="qty-input" data-type="${prefix}" data-id="${entry.id}" value="0" />
+            <button type="button" class="qty-btn" data-type="${prefix}" data-action="inc" data-id="${entry.id}">+</button>
           </div>
         `;
-        itemsGrid.appendChild(row);
+        container.appendChild(row);
       });
     }
 
     function recalculate() {
-      let count = 0;
-      let subtotal = 0;
-      const lines = [];
+      let itemCount = 0;
+      let itemSubtotal = 0;
+      const itemLines = [];
 
       ITEMS.forEach((item) => {
-        const qty = state[item.id] || 0;
+        const qty = itemState[item.id] || 0;
         if (qty > 0) {
           const lineTotal = qty * item.price;
-          count += qty;
-          subtotal += lineTotal;
-          lines.push(`・${item.name} ×${qty}（${formatYen(lineTotal)}）`);
+          itemCount += qty;
+          itemSubtotal += lineTotal;
+          itemLines.push(`・${item.name} ×${qty}（${formatYen(lineTotal)}）`);
         }
       });
 
-      let optionTotal = 0;
-      const options = [];
-      if (waterproofCheck.checked && count > 0) {
-        const cost = count * 550;
-        optionTotal += cost;
-        options.push(`撥水加工（${formatYen(cost)}）`);
-      }
-      if (deluxeCheck.checked && count > 0) {
-        const cost = count * 880;
-        optionTotal += cost;
-        options.push(`デラックス仕上げ（${formatYen(cost)}）`);
-      }
+      let optSubtotal = 0;
+      const optLines = [];
 
-      const grandTotal = subtotal + optionTotal;
-      totalCountEl.textContent = String(count);
+      OPTIONS.forEach((opt) => {
+        const qty = optState[opt.id] || 0;
+        if (qty > 0) {
+          const lineTotal = qty * opt.price;
+          optSubtotal += lineTotal;
+          optLines.push(`・${opt.name} ×${qty}（+${formatYen(lineTotal)}）`);
+        }
+      });
+
+      const grandTotal = itemSubtotal + optSubtotal;
+      totalCountEl.textContent = String(itemCount);
       totalPriceEl.textContent = formatYen(grandTotal);
 
       const summaryLines = [
-        `【クリーニング料金控え】合計 ${count}点 / ${formatYen(grandTotal)}`,
-        ...(lines.length ? lines : ["・選択なし"]),
-        ...(options.length ? ["オプション: " + options.join("、")] : []),
-        ...(stainLaterCheck.checked ? ["※しみ抜き：後払い（別精算）"] : [])
+        `【クリーニング料金控え（税込）】合計 ${itemCount}点 / ${formatYen(grandTotal)}`,
+        ...(itemLines.length ? itemLines : ["・品目選択なし"]),
+        ...(optLines.length ? ["[オプション]", ...optLines] : []),
+        ...(stainLaterCheck.checked ? ["※しみ抜き：後払い（500〜3,000円・別精算）"] : []),
+        ...(stainConfirmCheck.checked ? ["※シミは確認"] : [])
       ];
       summaryText.value = summaryLines.join("\n");
     }
 
-    itemsGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest(".qty-btn");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const action = btn.dataset.action;
-      const next = action === "inc" ? state[id] + 1 : Math.max(0, state[id] - 1);
-      state[id] = next;
-      const input = itemsGrid.querySelector(`.qty-input[data-id="${id}"]`);
-      if (input) input.value = String(next);
-      recalculate();
-    });
+    function bindGrid(container, stateMap) {
+      container.addEventListener("click", (e) => {
+        const btn = e.target.closest(".qty-btn");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const next = action === "inc" ? stateMap[id] + 1 : Math.max(0, stateMap[id] - 1);
+        stateMap[id] = next;
+        const input = container.querySelector(`.qty-input[data-id="${id}"]`);
+        if (input) input.value = String(next);
+        recalculate();
+      });
 
-    itemsGrid.addEventListener("input", (e) => {
-      const input = e.target.closest(".qty-input");
-      if (!input) return;
-      const id = input.dataset.id;
-      const val = Math.max(0, parseInt(input.value, 10) || 0);
-      state[id] = val;
-      input.value = String(val);
-      recalculate();
-    });
+      container.addEventListener("input", (e) => {
+        const input = e.target.closest(".qty-input");
+        if (!input) return;
+        const id = input.dataset.id;
+        const val = Math.max(0, parseInt(input.value, 10) || 0);
+        stateMap[id] = val;
+        input.value = String(val);
+        recalculate();
+      });
+    }
 
-    [waterproofCheck, deluxeCheck, stainLaterCheck].forEach((el) => {
+    [stainLaterCheck, stainConfirmCheck].forEach((el) => {
       el.addEventListener("change", recalculate);
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       ITEMS.forEach((item) => {
-        state[item.id] = 0;
+        itemState[item.id] = 0;
         const input = itemsGrid.querySelector(`.qty-input[data-id="${item.id}"]`);
         if (input) input.value = "0";
       });
-      waterproofCheck.checked = false;
-      deluxeCheck.checked = false;
+      OPTIONS.forEach((opt) => {
+        optState[opt.id] = 0;
+        const input = optionsGrid.querySelector(`.qty-input[data-id="${opt.id}"]`);
+        if (input) input.value = "0";
+      });
       stainLaterCheck.checked = false;
+      stainConfirmCheck.checked = true;
       recalculate();
       showToast("リセットしました");
     });
@@ -458,7 +467,10 @@
       }
     });
 
-    renderItems();
+    renderList(itemsGrid, ITEMS, "item");
+    renderList(optionsGrid, OPTIONS, "opt");
+    bindGrid(itemsGrid, itemState);
+    bindGrid(optionsGrid, optState);
     recalculate();
   </script>
 </body>
