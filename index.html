@@ -111,20 +111,24 @@
       gap: 8px;
     }
 
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
     .item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
+      padding: 9px 10px;
     }
 
     .item-name {
-      font-weight: 600;
-      font-size: 0.92rem;
+      font-weight: 700;
+      font-size: 0.94rem;
     }
 
     .item-price {
@@ -135,29 +139,115 @@
     .qty-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .qty-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .qty-input {
-      width: 48px;
-      height: 34px;
+      width: 44px;
+      height: 32px;
       text-align: center;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
+    }
+
+    .opt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+    }
+
+    .opt-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-toggle-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .opt-summary-inline {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .opt-panel {
+      display: none;
+      padding: 8px 10px 10px;
+      background: #f8fafc;
+      border-top: 1px dashed var(--border);
+    }
+
+    .opt-panel.open {
+      display: block;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+    }
+
+    .opt-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .opt-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .opt-qty-input {
+      width: 46px;
+      height: 28px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #fff;
     }
 
     .toggle-row {
@@ -176,7 +266,7 @@
 
     .summary-box {
       width: 100%;
-      min-height: 112px;
+      min-height: 126px;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
@@ -244,19 +334,14 @@
     <header>
       <div>
         <h1>クリーニング料金計算ツール</h1>
-        <div class="sub">税込・シミは確認・オプション点数指定・コピー対応</div>
+        <div class="sub">品目ごとにオプション設定・税込・シミは確認・コピー対応</div>
       </div>
       <button type="button" class="btn btn-danger" id="resetBtn">リセット</button>
     </header>
 
     <section class="card">
-      <div class="section-title">品目（税込）</div>
+      <div class="section-title">品目＆各品目オプション（税込）</div>
       <div class="grid" id="itemsGrid"></div>
-    </section>
-
-    <section class="card">
-      <div class="section-title">オプション・加工（点数ごとに加算・税込）</div>
-      <div class="grid" id="optionsGrid"></div>
     </section>
 
     <section class="card">
@@ -316,162 +401,25 @@
     ];
 
     const OPTIONS = [
-      { id: "opt_brand", name: "ハイブランド", price: 1000, note: "+¥1,000 / 点" },
-      { id: "opt_mat_500", name: "素材（絹・カシミア・麻）+500", price: 500, note: "+¥500 / 点" },
-      { id: "opt_mat_1000", name: "素材（絹・カシミア・麻）+1,000", price: 1000, note: "+¥1,000 / 点" },
-      { id: "opt_pleats", name: "プリーツ", price: 500, note: "+¥500 / 点" },
-      { id: "opt_fur", name: "ファー", price: 2000, note: "+¥2,000 / 点" },
-      { id: "opt_beads", name: "ビーズ（デリケート・単品・手洗い）", price: 2000, note: "+¥2,000 / 点" },
-      { id: "opt_waterproof", name: "撥水加工", price: 550, note: "+¥550 / 点" },
-      { id: "opt_deluxe", name: "デラックス仕上げ", price: 880, note: "+¥880 / 点" }
+      { id: "opt_brand", name: "ハイブランド", price: 1000 },
+      { id: "opt_mat_500", name: "素材（絹・カシミア・麻）+500", price: 500 },
+      { id: "opt_mat_1000", name: "素材（絹・カシミア・麻）+1,000", price: 1000 },
+      { id: "opt_pleats", name: "プリーツ", price: 500 },
+      { id: "opt_fur", name: "ファー", price: 2000 },
+      { id: "opt_beads", name: "ビーズ（デリケート・単品・手洗い）", price: 2000 },
+      { id: "opt_waterproof", name: "撥水加工", price: 550 },
+      { id: "opt_deluxe", name: "デラックス仕上げ", price: 880 }
     ];
 
-    const itemState = Object.fromEntries(ITEMS.map((item) => [item.id, 0]));
-    const optState = Object.fromEntries(OPTIONS.map((opt) => [opt.id, 0]));
-
-    const itemsGrid = document.getElementById("itemsGrid");
-    const optionsGrid = document.getElementById("optionsGrid");
-    const stainLaterCheck = document.getElementById("stainLaterCheck");
-    const stainConfirmCheck = document.getElementById("stainConfirmCheck");
-    const summaryText = document.getElementById("summaryText");
-    const totalCountEl = document.getElementById("totalCount");
-    const totalPriceEl = document.getElementById("totalPrice");
-    const toast = document.getElementById("toast");
-
-    function formatYen(num) {
-      return "¥" + Number(num).toLocaleString("ja-JP");
-    }
-
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
-    }
-
-    function renderList(container, list, prefix) {
-      container.innerHTML = "";
-      list.forEach((entry) => {
-        const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `
-          <div>
-            <div class="item-name">${entry.name}</div>
-            <div class="item-price">${entry.note ? entry.note : formatYen(entry.price) + " / 点"}</div>
-          </div>
-          <div class="qty-box">
-            <button type="button" class="qty-btn" data-type="${prefix}" data-action="dec" data-id="${entry.id}">-</button>
-            <input type="number" min="0" class="qty-input" data-type="${prefix}" data-id="${entry.id}" value="0" />
-            <button type="button" class="qty-btn" data-type="${prefix}" data-action="inc" data-id="${entry.id}">+</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function recalculate() {
-      let itemCount = 0;
-      let itemSubtotal = 0;
-      const itemLines = [];
-
-      ITEMS.forEach((item) => {
-        const qty = itemState[item.id] || 0;
-        if (qty > 0) {
-          const lineTotal = qty * item.price;
-          itemCount += qty;
-          itemSubtotal += lineTotal;
-          itemLines.push(`・${item.name} ×${qty}（${formatYen(lineTotal)}）`);
+    const state = Object.fromEntries(
+      ITEMS.map((item) => [
+        item.id,
+        {
+          qty: 0,
+          open: false,
+          opts: Object.fromEntries(OPTIONS.map((opt) => [opt.id, { checked: false, qty: 1 }]))
         }
-      });
+      ])
+    );
 
-      let optSubtotal = 0;
-      const optLines = [];
-
-      OPTIONS.forEach((opt) => {
-        const qty = optState[opt.id] || 0;
-        if (qty > 0) {
-          const lineTotal = qty * opt.price;
-          optSubtotal += lineTotal;
-          optLines.push(`・${opt.name} ×${qty}（+${formatYen(lineTotal)}）`);
-        }
-      });
-
-      const grandTotal = itemSubtotal + optSubtotal;
-      totalCountEl.textContent = String(itemCount);
-      totalPriceEl.textContent = formatYen(grandTotal);
-
-      const summaryLines = [
-        `【クリーニング料金控え（税込）】合計 ${itemCount}点 / ${formatYen(grandTotal)}`,
-        ...(itemLines.length ? itemLines : ["・品目選択なし"]),
-        ...(optLines.length ? ["[オプション]", ...optLines] : []),
-        ...(stainLaterCheck.checked ? ["※しみ抜き：後払い（500〜3,000円・別精算）"] : []),
-        ...(stainConfirmCheck.checked ? ["※シミは確認"] : [])
-      ];
-      summaryText.value = summaryLines.join("\n");
-    }
-
-    function bindGrid(container, stateMap) {
-      container.addEventListener("click", (e) => {
-        const btn = e.target.closest(".qty-btn");
-        if (!btn) return;
-        const id = btn.dataset.id;
-        const action = btn.dataset.action;
-        const next = action === "inc" ? stateMap[id] + 1 : Math.max(0, stateMap[id] - 1);
-        stateMap[id] = next;
-        const input = container.querySelector(`.qty-input[data-id="${id}"]`);
-        if (input) input.value = String(next);
-        recalculate();
-      });
-
-      container.addEventListener("input", (e) => {
-        const input = e.target.closest(".qty-input");
-        if (!input) return;
-        const id = input.dataset.id;
-        const val = Math.max(0, parseInt(input.value, 10) || 0);
-        stateMap[id] = val;
-        input.value = String(val);
-        recalculate();
-      });
-    }
-
-    [stainLaterCheck, stainConfirmCheck].forEach((el) => {
-      el.addEventListener("change", recalculate);
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      ITEMS.forEach((item) => {
-        itemState[item.id] = 0;
-        const input = itemsGrid.querySelector(`.qty-input[data-id="${item.id}"]`);
-        if (input) input.value = "0";
-      });
-      OPTIONS.forEach((opt) => {
-        optState[opt.id] = 0;
-        const input = optionsGrid.querySelector(`.qty-input[data-id="${opt.id}"]`);
-        if (input) input.value = "0";
-      });
-      stainLaterCheck.checked = false;
-      stainConfirmCheck.checked = true;
-      recalculate();
-      showToast("リセットしました");
-    });
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      const text = summaryText.value;
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("要約をコピーしました");
-      } catch {
-        summaryText.select();
-        document.execCommand("copy");
-        showToast("要約をコピーしました");
-      }
-    });
-
-    renderList(itemsGrid, ITEMS, "item");
-    renderList(optionsGrid, OPTIONS, "opt");
-    bindGrid(itemsGrid, itemState);
-    bindGrid(optionsGrid, optState);
-    recalculate();
-  </script>
-</body>
-</html>
+    const itemsGrid
