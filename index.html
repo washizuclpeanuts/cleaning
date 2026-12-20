@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>クリーニング料金計算ツール</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ワシズクリーニング 料金計算ツール</title>
   <style>
     :root {
       --bg: #f4f7fa;
@@ -22,218 +22,444 @@
       --radius: 14px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
-      padding: 0 0 calc(var(--bar-h) + 28px);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      padding: 16px 14px calc(var(--bar-h) + 28px);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
     }
 
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
     header {
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    header h1 {
+    h1 {
       margin: 0;
       font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary-dark);
     }
 
-    .notes {
-      margin-top: 6px;
-      font-size: 0.85rem;
+    .sub {
+      font-size: 0.8rem;
       color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
+      margin-top: 2px;
     }
 
-    main {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: var(--danger);
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .section-title {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-sub {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .grid-items {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .btn-select {
-      min-height: 62px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-    }
-
-    .btn-select .price {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .btn-select.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
-    .btn-select.active .price {
-      color: var(--primary-dark);
-    }
-
-    .grid-options {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .btn-option-wide {
-      grid-column: 1 / -1;
-    }
-
-    .silk-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .btn-add {
-      margin-top: 14px;
-      width: 100%;
-      min-height: 62px;
-      border: none;
-      border-radius: 14px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1.08rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-add:active {
-      background: var(--primary-dark);
-    }
-
-    .shimi-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 60px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
-      cursor: pointer;
-      font-size: 0.98rem;
-      font-weight: 700;
-    }
-
-    .shimi-box input {
-      width: 26px;
-      height: 26px;
-      accent-color: var(--primary);
-      flex-shrink: 0;
-    }
-
-    .cart-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      padding: 12px 14px;
       margin-bottom: 10px;
     }
 
-    .btn-clear {
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1px solid var(--danger);
-      background: var(--surface);
-      color: var(--danger);
+    .section-title {
       font-size: 0.9rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .item-price {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .cart-empty {
-      padding: 18px 8px;
+    .qty-input {
+      width: 48px;
+      height: 34px;
       text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .cart-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .cart-item {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .toggle-row {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .toggle-row:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .summary-box {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      z-index: 20;
+    }
+
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
 
-    .cart-item-top {
+    .total-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .total-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .bar-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       gap: 8px;
     }
 
-    .cart-item-name {
-      font-weight: 800;
-      font-size: 1rem;
-    
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--bar-h) + 14px);
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>クリーニング料金計算ツール</h1>
+        <div class="sub">16品目・オプション・後払いしみ抜き・コピー対応</div>
+      </div>
+      <button type="button" class="btn btn-danger" id="resetBtn">リセット</button>
+    </header>
+
+    <section class="card">
+      <div class="section-title">品目（税込目安・必要に応じて編集可）</div>
+      <div class="grid" id="itemsGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">オプション・加工</div>
+      <div class="toggle-row">
+        <div>
+          <div class="item-name">撥水加工（+550円 / 点）</div>
+          <div class="item-price">選択中の合計点数に適用</div>
+        </div>
+        <input type="checkbox" id="waterproofCheck" style="width:22px;height:22px;" />
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="item-name">デラックス仕上げ（+880円 / 点）</div>
+          <div class="item-price">選択中の合計点数に適用</div>
+        </div>
+        <input type="checkbox" id="deluxeCheck" style="width:22px;height:22px;" />
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="item-name">しみ抜き（後払い・別精算）</div>
+          <div class="item-price">合計金額には含めず、控え文言に追記</div>
+        </div>
+        <input type="checkbox" id="stainLaterCheck" style="width:22px;height:22px;" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">控え用テキスト</div>
+      <textarea class="summary-box" id="summaryText" readonly></textarea>
+    </section>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div>
+        <div class="total-label">合計（<span id="totalCount">0</span>点）</div>
+        <div class="total-price" id="totalPrice">¥0</div>
+      </div>
+      <div class="bar-actions">
+        <button type="button" class="btn btn-primary" id="copyBtn">要約コピー</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">コピーしました</div>
+
+  <script>
+    const ITEMS = [
+      { id: "y_shirt", name: "Yシャツ", price: 330 },
+      { id: "color_shirt", name: "カラーシャツ", price: 440 },
+      { id: "blouse", name: "ブラウス・カットソー", price: 660 },
+      { id: "tie", name: "ネクタイ", price: 440 },
+      { id: "slacks", name: "スラックス・パンツ", price: 660 },
+      { id: "skirt", name: "スカート", price: 660 },
+      { id: "blazer", name: "ブレザー・ジャケット", price: 990 },
+      { id: "suit_set", name: "スーツ上下", price: 1540 },
+      { id: "knit", name: "セーター・カーディガン", price: 770 },
+      { id: "onepiece", name: "ワンピース", price: 1210 },
+      { id: "coat", name: "コート", price: 1650 },
+      { id: "down", name: "ダウンジャケット", price: 2420 },
+      { id: "jumper", name: "ジャンパー・ブルゾン", price: 1320 },
+      { id: "scarf", name: "マフラー・ストール", price: 660 },
+      { id: "futon", name: "布団・毛布", price: 2200 },
+      { id: "other", name: "その他衣類", price: 880 }
+    ];
+
+    const state = Object.fromEntries(ITEMS.map((item) => [item.id, 0]));
+    const itemsGrid = document.getElementById("itemsGrid");
+    const waterproofCheck = document.getElementById("waterproofCheck");
+    const deluxeCheck = document.getElementById("deluxeCheck");
+    const stainLaterCheck = document.getElementById("stainLaterCheck");
+    const summaryText = document.getElementById("summaryText");
+    const totalCountEl = document.getElementById("totalCount");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const toast = document.getElementById("toast");
+
+    function formatYen(num) {
+      return "¥" + Number(num).toLocaleString("ja-JP");
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderItems() {
+      itemsGrid.innerHTML = "";
+      ITEMS.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">${formatYen(item.price)} / 点</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}">-</button>
+            <input type="number" min="0" class="qty-input" data-id="${item.id}" value="0" />
+            <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+          </div>
+        `;
+        itemsGrid.appendChild(row);
+      });
+    }
+
+    function recalculate() {
+      let count = 0;
+      let subtotal = 0;
+      const lines = [];
+
+      ITEMS.forEach((item) => {
+        const qty = state[item.id] || 0;
+        if (qty > 0) {
+          const lineTotal = qty * item.price;
+          count += qty;
+          subtotal += lineTotal;
+          lines.push(`・${item.name} ×${qty}（${formatYen(lineTotal)}）`);
+        }
+      });
+
+      let optionTotal = 0;
+      const options = [];
+      if (waterproofCheck.checked && count > 0) {
+        const cost = count * 550;
+        optionTotal += cost;
+        options.push(`撥水加工（${formatYen(cost)}）`);
+      }
+      if (deluxeCheck.checked && count > 0) {
+        const cost = count * 880;
+        optionTotal += cost;
+        options.push(`デラックス仕上げ（${formatYen(cost)}）`);
+      }
+
+      const grandTotal = subtotal + optionTotal;
+      totalCountEl.textContent = String(count);
+      totalPriceEl.textContent = formatYen(grandTotal);
+
+      const summaryLines = [
+        `【クリーニング料金控え】合計 ${count}点 / ${formatYen(grandTotal)}`,
+        ...(lines.length ? lines : ["・選択なし"]),
+        ...(options.length ? ["オプション: " + options.join("、")] : []),
+        ...(stainLaterCheck.checked ? ["※しみ抜き：後払い（別精算）"] : [])
+      ];
+      summaryText.value = summaryLines.join("\n");
+    }
+
+    itemsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qty-btn");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const next = action === "inc" ? state[id] + 1 : Math.max(0, state[id] - 1);
+      state[id] = next;
+      const input = itemsGrid.querySelector(`.qty-input[data-id="${id}"]`);
+      if (input) input.value = String(next);
+      recalculate();
+    });
+
+    itemsGrid.addEventListener("input", (e) => {
+      const input = e.target.closest(".qty-input");
+      if (!input) return;
+      const id = input.dataset.id;
+      const val = Math.max(0, parseInt(input.value, 10) || 0);
+      state[id] = val;
+      input.value = String(val);
+      recalculate();
+    });
+
+    [waterproofCheck, deluxeCheck, stainLaterCheck].forEach((el) => {
+      el.addEventListener("change", recalculate);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      ITEMS.forEach((item) => {
+        state[item.id] = 0;
+        const input = itemsGrid.querySelector(`.qty-input[data-id="${item.id}"]`);
+        if (input) input.value = "0";
+      });
+      waterproofCheck.checked = false;
+      deluxeCheck.checked = false;
+      stainLaterCheck.checked = false;
+      recalculate();
+      showToast("リセットしました");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = summaryText.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("要約をコピーしました");
+      } catch {
+        summaryText.select();
+        document.execCommand("copy");
+        showToast("要約をコピーしました");
+      }
+    });
+
+    renderItems();
+    recalculate();
+  </script>
+</body>
+</html>
