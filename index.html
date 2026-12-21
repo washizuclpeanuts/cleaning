@@ -6,280 +6,223 @@
   <meta name="google" content="notranslate" />
   <title>ワシズクリーニング料金計算ツール</title>
   <style>
-    :root {
-      --bg: #f1f5f9; --surface: #ffffff; --border: #cbd5e1; --text: #0f172a;
-      --muted: #475569; --primary: #0284c7; --primary-dark: #0369a1;
-      --primary-soft: #e0f2fe; --danger: #b91c1c; --danger-soft: #fee2e2;
-      --bar-h: 158px; --radius: 14px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 12px 10px calc(var(--bar-h) + 24px);
+      margin: 0; padding: 12px 10px 180px;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.4;
+      background: #f1f5f9; color: #0f172a;
     }
     .wrap { max-width: 720px; margin: 0 auto; }
-    header, .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+    .card {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
     }
     h1 { margin: 0; font-size: 1.15rem; }
-    .notice { margin-top: 4px; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .section-title { font-size: 0.95rem; font-weight: 800; margin: 0 0 8px; color: var(--primary-dark); }
-    .item-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .item-btn {
-      width: 100%; min-height: 64px; padding: 8px 10px; border-radius: 12px;
-      border: 2px solid var(--border); background: var(--surface); color: var(--text);
-      text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    .title { font-size: 0.95rem; font-weight: 800; color: #0369a1; margin-bottom: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      width: 100%; min-height: 54px; padding: 8px 10px; border-radius: 10px;
+      border: 2px solid #cbd5e1; background: #fff; color: #0f172a;
+      font-size: 0.9rem; font-weight: 700; text-align: left; cursor: pointer;
+      touch-action: manipulation;
     }
-    .item-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
-    .item-btn-name { font-size: 0.92rem; font-weight: 800; word-break: break-word; }
-    .item-btn-price { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
-    .manual-row { display: grid; grid-template-columns: 1.4fr 0.8fr auto; gap: 8px; align-items: center; }
-    @media (max-width: 520px) {
-      .manual-row { grid-template-columns: 1fr 1fr; }
-      .manual-add-btn { grid-column: 1 / -1; }
+    .btn.on { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+    .opt-list { display: grid; gap: 8px; margin-bottom: 10px; }
+    .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .seg3 .btn { text-align: center; }
+    .manual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .manual input {
+      min-height: 48px; padding: 8px 10px; border: 2px solid #cbd5e1;
+      border-radius: 10px; font-size: 0.95rem; width: 100%;
     }
-    .input-field {
-      width: 100%; min-height: 50px; padding: 8px 12px; border: 2px solid var(--border);
-      border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: var(--text); background: var(--surface);
+    .manual .btn { grid-column: 1 / -1; text-align: center; background: #0369a1; color: #fff; border-color: #0369a1; }
+    .cart-row { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
+    .cart-ops { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .cart-ops button { min-width: 48px; min-height: 44px; font-size: 1rem; font-weight: 800; }
+    .bar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: #fff;
+      border-top: 2px solid #cbd5e1; padding: 10px; z-index: 50;
     }
-    .manual-add-btn {
-      min-height: 50px; padding: 0 16px; border: 0; border-radius: 12px;
-      background: var(--primary-dark); color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer;
-    }
-    .opt-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
-    .opt-btn {
-      width: 100%; min-height: 54px; padding: 10px 12px; border-radius: 12px;
-      border: 2px solid var(--border); background: var(--surface); color: var(--text);
-      font-size: 0.92rem; font-weight: 700; text-align: left; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .opt-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
-    .seg-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .seg-btn {
-      min-height: 54px; padding: 8px 6px; border-radius: 12px;
-      border: 2px solid var(--border); background: var(--surface); color: var(--text);
-      font-size: 0.92rem; font-weight: 800; cursor: pointer;
-    }
-    .seg-btn.active { border-color: var(--primary); background: var(--primary); color: #fff; }
-    .cart-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .btn-clear, .del-btn {
-      min-height: 44px; padding: 0 14px; border-radius: 10px;
-      border: 1px solid #fca5a5; background: var(--danger-soft); color: var(--danger);
-      font-size: 0.9rem; font-weight: 800; cursor: pointer;
-    }
-    .cart-empty { padding: 14px; text-align: center; color: var(--muted); background: var(--bg); border-radius: 12px; font-size: 0.9rem; }
-    .cart-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; background: #f8fafc; }
-    .cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .cart-item-title { font-size: 0.98rem; font-weight: 800; }
-    .cart-item-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-    .cart-item-price { font-size: 1rem; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
-    .cart-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-    .step-btn { width: 52px; height: 48px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 1.35rem; font-weight: 800; cursor: pointer; }
-    .qty-disp { min-width: 38px; text-align: center; font-size: 1.05rem; font-weight: 800; }
-    .del-btn { margin-left: auto; min-height: 48px; }
-    .check-row {
-      display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px;
-      border-radius: 12px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; font-size: 0.95rem; font-weight: 800;
-    }
-    .check-row input { width: 24px; height: 24px; flex-shrink: 0; }
-    .bottom-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface);
-      border-top: 2px solid var(--border); padding: 10px 10px 12px;
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14); z-index: 30;
-    }
-    .bottom-inner { max-width: 720px; margin: 0 auto; }
-    .bottom-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .total-meta { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .total-yen { font-size: 1.38rem; font-weight: 900; color: var(--primary-dark); line-height: 1.1; }
-    .later-note { font-size: 0.78rem; color: var(--danger); font-weight: 800; margin-top: 2px; }
-    .bottom-btns { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
-    .add-fixed-btn, .copy-btn {
-      min-height: 54px; border: 0; border-radius: 12px;
-      background: var(--primary-dark); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
-    }
-    .add-fixed-btn { background: var(--primary); }
-    .toast {
-      position: fixed; left: 50%; bottom: calc(var(--bar-h) + 12px); transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 0.92rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 40;
-    }
-    .toast.show { opacity: 1; }
+    .bar-in { max-width: 720px; margin: 0 auto; }
+    .bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .total { font-size: 1.35rem; font-weight: 900; color: #0369a1; }
+    .bar-btns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+    .primary { background: #0284c7; color: #fff; border-color: #0284c7; text-align: center; }
+    .dark { background: #0369a1; color: #fff; border-color: #0369a1; text-align: center; }
+    #msg { font-size: 0.85rem; font-weight: 700; color: #0369a1; margin-top: 6px; min-height: 1.2em; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>ワシズクリーニング料金計算ツール</h1>
-      <div class="notice">※シミは確認 ／ 税込基準</div>
-    </header>
-    <section class="card">
-      <div class="section-title">1. 品目を選ぶ（全16品目）</div>
-      <div class="item-grid" id="itemGrid">
-        <button type="button" class="item-btn selected" data-id="y_shirt_hang"><span class="item-btn-name">Yシャツ（立体）</span><span class="item-btn-price">600円</span></button>
-        <button type="button" class="item-btn" data-id="y_shirt_fold"><span class="item-btn-name">Yシャツ（たたみ）</span><span class="item-btn-price">600円</span></button>
-        <button type="button" class="item-btn" data-id="color_shirt"><span class="item-btn-name">カラーシャツ</span><span class="item-btn-price">800円</span></button>
-        <button type="button" class="item-btn" data-id="tie"><span class="item-btn-name">ネクタイ</span><span class="item-btn-price">1,200円</span></button>
-        <button type="button" class="item-btn" data-id="blazer"><span class="item-btn-name">ブレザー・ジャケット</span><span class="item-btn-price">2,000円〜</span></button>
-        <button type="button" class="item-btn" data-id="pants"><span class="item-btn-name">ズボン・パンツ</span><span class="item-btn-price">1,200円〜</span></button>
-        <button type="button" class="item-btn" data-id="skirt"><span class="item-btn-name">スカート</span><span class="item-btn-price">1,200円〜</span></button>
-        <button type="button" class="item-btn" data-id="sweater"><span class="item-btn-name">セーター</span><span class="item-btn-price">1,200円〜</span></button>
-        <button type="button" class="item-btn" data-id="jumper"><span class="item-btn-name">ジャンパー</span><span class="item-btn-price">2,000円〜</span></button>
-        <button type="button" class="item-btn" data-id="onepiece"><span class="item-btn-name">ワンピース</span><span class="item-btn-price">2,000円〜</span></button>
-        <button type="button" class="item-btn" data-id="half_coat"><span class="item-btn-name">半コート</span><span class="item-btn-price">2,500円〜</span></button>
-        <button type="button" class="item-btn" data-id="coat"><span class="item-btn-name">コート</span><span class="item-btn-price">3,500円〜</span></button>
-        <button type="button" class="item-btn" data-id="down_jacket"><span class="item-btn-name">ダウンジャケット</span><span class="item-btn-price">3,500円〜</span></button>
-        <button type="button" class="item-btn" data-id="down_coat"><span class="item-btn-name">ダウンコート</span><span class="item-btn-price">4,500円〜</span></button>
-        <button type="button" class="item-btn" data-id="blanket_s"><span class="item-btn-name">毛布S</span><span class="item-btn-price">2,500円〜</span></button>
-        <button type="button" class="item-btn" data-id="blanket_w"><span class="item-btn-name">毛布W</span><span class="item-btn-price">3,500円〜</span></button>
-      </div>
-    </section>
-    <section class="card">
-      <div class="section-title">手動で品目・料金を入力（税込）</div>
-      <div class="manual-row">
-        <input type="text" id="manualName" class="input-field" placeholder="品目名（例：制服ベスト）" />
-        <input type="number" id="manualPrice" class="input-field" placeholder="料金（円）" min="0" step="10" inputmode="numeric" />
-        <button type="button" id="manualAddBtn" class="manual-add-btn">手動追加</button>
-      </div>
-    </section>
-    <section class="card">
-      <div class="section-title">2. オプションを選ぶ（複数選択可）</div>
-      <div class="opt-grid" id="optGrid">
-        <button type="button" class="opt-btn" data-id="hood"><span>フード付き</span><span>+¥500</span></button>
-        <button type="button" class="opt-btn" data-id="long"><span>ロング丈</span><span>+¥500</span></button>
-        <button type="button" class="opt-btn" data-id="brand"><span>ハイブランド</span><span>+¥1,000</span></button>
-        <button type="button" class="opt-btn" data-id="cashmere"><span>カシミア</span><span>+¥1,000</span></button>
-        <button type="button" class="opt-btn" data-id="pleats"><span>プリーツ</span><span>+¥500</span></button>
-        <button type="button" class="opt-btn" data-id="fur"><span>ファー</span><span>+¥2,000</span></button>
-        <button type="button" class="opt-btn" data-id="beads"><span>ビーズ・デリケート洗い / 単品洗い / 手洗い</span><span>+¥2,000</span></button>
-      </div>
-      <div class="section-title">3. 絹・麻（排他選択）</div>
-      <div class="seg-group" id="silkGroup">
-        <button type="button" class="seg-btn active" data-silk="0">なし</button>
-        <button type="button" class="seg-btn" data-silk="500">+500円</button>
-        <button type="button" class="seg-btn" data-silk="1000">+1,000円</button>
-      </div>
-    </section>
-    <section class="card">
-      <div class="cart-header">
-        <div class="section-title" style="margin:0;">4. 選択リスト（カート）</div>
-        <button type="button" class="btn-clear" id="clearCartBtn">全クリア</button>
-      </div>
-      <div id="cartList"><div class="cart-empty">品目とオプションを選んで「カートに追加」を押してください。</div></div>
-    </section>
-    <section class="card">
-      <label class="check-row"><input type="checkbox" id="stainLaterCheck" /><span>しみぬき（あとばらい：500〜3,000円）</span></label>
-    </section>
+<div class="wrap">
+  <div class="card">
+    <h1>ワシズクリーニング料金計算ツール</h1>
+    <div>※シミは確認 ／ 税込基準</div>
+    <div id="msg"></div>
   </div>
-  <div class="bottom-bar">
-    <div class="bottom-inner">
-      <div class="bottom-top">
-        <div>
-          <div class="total-meta">合計 <span id="totalQty">0</span>点（税込基準）</div>
-          <div class="total-yen" id="totalYen">¥0</div>
-        </div>
-        <div class="later-note" id="laterBarText" style="display:none;">あとばらい：しみぬき<br>500〜3,000円</div>
-      </div>
-      <div class="bottom-btns">
-        <button type="button" class="add-fixed-btn" id="addToCartBtn">カートに追加</button>
-        <button type="button" class="copy-btn" id="copyBtn">内訳をコピー</button>
-      </div>
+
+  <div class="card">
+    <div class="title">1. 品目を選ぶ</div>
+    <div class="grid2" id="itemsBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="title">手動で品目・料金を入力</div>
+    <div class="manual">
+      <input id="mName" type="text" placeholder="品目名（例：制服ベスト）" />
+      <input id="mPrice" type="number" placeholder="料金（円）" min="0" inputmode="numeric" />
+      <button type="button" class="btn" onclick="addManual()">手動追加</button>
     </div>
   </div>
-  <div class="toast" id="toast">コピーしました</div>
-  <script>
-    var ITEMS = [
-      { id: "y_shirt_hang", name: "Yシャツ（立体）", price: 600 }, { id: "y_shirt_fold", name: "Yシャツ（たたみ）", price: 600 },
-      { id: "color_shirt", name: "カラーシャツ", price: 800 }, { id: "tie", name: "ネクタイ", price: 1200 },
-      { id: "blazer", name: "ブレザー・ジャケット", price: 2000 }, { id: "pants", name: "ズボン・パンツ", price: 1200 },
-      { id: "skirt", name: "スカート", price: 1200 }, { id: "sweater", name: "セーター", price: 1200 },
-      { id: "jumper", name: "ジャンパー", price: 2000 }, { id: "onepiece", name: "ワンピース", price: 2000 },
-      { id: "half_coat", name: "半コート", price: 2500 }, { id: "coat", name: "コート", price: 3500 },
-      { id: "down_jacket", name: "ダウンジャケット", price: 3500 }, { id: "down_coat", name: "ダウンコート", price: 4500 },
-      { id: "blanket_s", name: "毛布S", price: 2500 }, { id: "blanket_w", name: "毛布W", price: 3500 }
-    ];
-    var OPTIONS = [
-      { id: "hood", name: "フード付き", price: 500 }, { id: "long", name: "ロング丈", price: 500 },
-      { id: "brand", name: "ハイブランド", price: 1000 }, { id: "cashmere", name: "カシミア", price: 1000 },
-      { id: "pleats", name: "プリーツ", price: 500 }, { id: "fur", name: "ファー", price: 2000 },
-      { id: "beads", name: "ビーズ・デリケート洗い / 単品洗い / 手洗い", price: 2000 }
-    ];
-    var selectedItemId = "y_shirt_hang", selectedOptIds = {}, selectedSilk = 0, cart = [], toastTimer = null;
-    var itemGrid = document.getElementById("itemGrid"), optGrid = document.getElementById("optGrid"),
-        silkGroup = document.getElementById("silkGroup"), cartList = document.getElementById("cartList"),
-        stainLaterCheck = document.getElementById("stainLaterCheck"), manualNameEl = document.getElementById("manualName"),
-        manualPriceEl = document.getElementById("manualPrice"), totalQtyEl = document.getElementById("totalQty"),
-        totalYenEl = document.getElementById("totalYen"), laterBarText = document.getElementById("laterBarText"),
-        toast = document.getElementById("toast");
 
-    function yen(n) { return "¥" + Number(n).toLocaleString("ja-JP"); }
-    function showToast(msg) {
-      toast.textContent = msg; toast.className = "toast show";
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { toast.className = "toast"; }, 1800);
-    }
-    function updateSelectionUI() {
-      var i, itemBtns = itemGrid.querySelectorAll(".item-btn"), optBtns = optGrid.querySelectorAll(".opt-btn"), segBtns = silkGroup.querySelectorAll(".seg-btn");
-      for (i = 0; i < itemBtns.length; i++) itemBtns[i].className = "item-btn" + (itemBtns[i].getAttribute("data-id") === selectedItemId ? " selected" : "");
-      for (i = 0; i < optBtns.length; i++) optBtns[i].className = "opt-btn" + (selectedOptIds[optBtns[i].getAttribute("data-id")] ? " active" : "");
-      for (i = 0; i < segBtns.length; i++) segBtns[i].className = "seg-btn" + (Number(segBtns[i].getAttribute("data-silk")) === selectedSilk ? " active" : "");
-    }
-    function addEntryToCart(name, basePrice) {
-      var i, optPrice = 0, optLabels = [], found = null;
-      for (i = 0; i < OPTIONS.length; i++) {
-        if (selectedOptIds[OPTIONS[i].id]) { optPrice += OPTIONS[i].price; optLabels.push(OPTIONS[i].name + "+" + OPTIONS[i].price); }
-      }
-      if (selectedSilk > 0) { optPrice += selectedSilk; optLabels.push("絹・麻+" + selectedSilk); }
-      var unitPrice = basePrice + optPrice, key = name + "|" + basePrice + "|" + optLabels.join(",");
-      for (i = 0; i < cart.length; i++) { if (cart[i].key === key) { found = cart[i]; break; } }
-      if (found) found.qty += 1; else cart.push({ key: key, name: name, unitPrice: unitPrice, optLabels: optLabels, qty: 1 });
-      selectedOptIds = {}; selectedSilk = 0;
-      updateSelectionUI(); renderCart(); showToast(name + "を追加しました");
-    }
-    function buildSummaryText() {
-      var i, totalQty = 0, totalYen = 0, lines = ["【ワシズクリーニング内訳（税込基準）】", "※シミは確認"];
-      for (i = 0; i < cart.length; i++) { totalQty += cart[i].qty; totalYen += cart[i].unitPrice * cart[i].qty; }
-      if (!cart.length) lines.push("・明細なし");
-      else for (i = 0; i < cart.length; i++) {
-        lines.push("・" + cart[i].name + (cart[i].optLabels.length ? "（" + cart[i].optLabels.join(" / ") + "）" : "") + " ×" + cart[i].qty + " = " + yen(cart[i].unitPrice * cart[i].qty));
-      }
-      lines.push("合計：" + totalQty + "点 / " + yen(totalYen));
-      if (stainLaterCheck.checked) lines.push("あとばらい：しみぬき（500〜3,000円・合計別枠）");
-      return lines.join("\n");
-    }
-    function renderCart() {
-      var i, totalQty = 0, totalYen = 0, html = "";
-      if (!cart.length) cartList.innerHTML = '<div class="cart-empty">品目とオプションを選んで「カートに追加」を押してください。</div>';
-      else {
-        for (i = 0; i < cart.length; i++) {
-          var r = cart[i], lineTotal = r.unitPrice * r.qty;
-          totalQty += r.qty; totalYen += lineTotal;
-          html += '<div class="cart-item"><div class="cart-item-top"><div><div class="cart-item-title">' + r.name + '</div><div class="cart-item-sub">' + (r.optLabels.length ? r.optLabels.join("、") : "オプションなし") + '（単価 ' + yen(r.unitPrice) + '）</div></div><div class="cart-item-price">' + yen(lineTotal) + '</div></div><div class="cart-actions"><button type="button" class="step-btn" data-idx="' + i + '" data-op="dec">−</button><span class="qty-disp">' + r.qty + '</span><button type="button" class="step-btn" data-idx="' + i + '" data-op="inc">＋</button><button type="button" class="del-btn" data-idx="' + i + '" data-op="del">削除</button></div></div>';
-        }
-        cartList.innerHTML = html;
-      }
-      totalQtyEl.textContent = String(totalQty); totalYenEl.textContent = yen(totalYen);
-      laterBarText.style.display = stainLaterCheck.checked ? "block" : "none";
-    }
-    itemGrid.addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest(".item-btn") : null; if (b) { selectedItemId = b.getAttribute("data-id"); updateSelectionUI(); } });
-    optGrid.addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest(".opt-btn") : null; if (b) { var id = b.getAttribute("data-id"); selectedOptIds[id] = !selectedOptIds[id]; updateSelectionUI(); } });
-    silkGroup.addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest(".seg-btn") : null; if (b) { selectedSilk = Number(b.getAttribute("data-silk")); updateSelectionUI(); } });
-    document.getElementById("manualAddBtn").addEventListener("click", function () {
-      var name = (manualNameEl.value || "").replace(/^\s+|\s+$/g, ""), price = Number(manualPriceEl.value);
-      if (!name) { showToast("品目名を入力してください"); manualNameEl.focus(); return; }
-      if (manualPriceEl.value === "" || !isFinite(price) || price < 0) { showToast("料金を0以上の数字で入力してください"); manualPriceEl.focus(); return; }
-      addEntryToCart(name, Math.round(price)); manualNameEl.value = ""; manualPriceEl.value = "";
-    });
-    document.getElementById("addToCartBtn").addEventListener("click", function () {
-      var i, item = ITEMS[0];
-      for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === selectedItemId) { item = ITEMS[i]; break; }
-      addEntryToCart(item.name, item.price);
-    });
-    cartList.addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("button[data-idx]") : null; if (!b) return;
-      var idx = Number(b.getAttribute("data-idx")), op = b.getAttribute("data-op"), row = cart[idx]; if (!row) return;
-      if (op === "inc") row.qty += 1; else if (op === "dec") { row.qty -= 1; if (row.qty <= 0) cart.splice(idx, 1); } else if (op === "del") cart.splice(idx, 1);
-      renderCart();
-    });
-    documen
+  <div class="card">
+    <div class="title">2. オプション</div>
+    <div class="opt-list" id="optsBox"></div>
+    <div class="title">3. 絹・麻</div>
+    <div class="seg3" id="silkBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="title">4. カート</div>
+    <label style="display:block;margin-bottom:8px;font-weight:700;">
+      <input type="checkbox" id="stainCheck" onchange="renderCart()" /> しみぬき（あとばらい：500〜3,000円）
+    </label>
+    <button type="button" class="btn" style="margin-bottom:8px;text-align:center;" onclick="clearCart()">全クリア</button>
+    <div id="cartBox"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="bar-top">
+      <div>合計 <span id="qtyDisp">0</span>点</div>
+      <div class="total" id="yenDisp">¥0</div>
+    </div>
+    <div id="laterDisp" style="display:none;color:#b91c1c;font-size:0.8rem;font-weight:800;margin-bottom:6px;">あとばらい：しみぬき（500〜3,000円）</div>
+    <div class="bar-btns">
+      <button type="button" class="btn primary" onclick="addSelected()">カートに追加</button>
+      <button type="button" class="btn dark" onclick="copySummary()">内訳をコピー</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var ITEMS = [
+  ["Yシャツ（立体）", 600], ["Yシャツ（たたみ）", 600], ["カラーシャツ", 800], ["ネクタイ", 1200],
+  ["ブレザー・ジャケット", 2000], ["ズボン・パンツ", 1200], ["スカート", 1200], ["セーター", 1200],
+  ["ジャンパー", 2000], ["ワンピース", 2000], ["半コート", 2500], ["コート", 3500],
+  ["ダウンジャケット", 3500], ["ダウンコート", 4500], ["毛布S", 2500], ["毛布W", 3500]
+];
+var OPTS = [
+  ["フード付き", 500], ["ロング丈", 500], ["ハイブランド", 1000], ["カシミア", 1000],
+  ["プリーツ", 500], ["ファー", 2000], ["ビーズ・デリケート洗い / 単品洗い / 手洗い", 2000]
+];
+var SILKS = [["なし", 0], ["+500円", 500], ["+1,000円", 1000]];
+
+var selItem = 0;
+var selOpts = {};
+var selSilk = 0;
+var cart = [];
+
+function yen(n) { return "¥" + Number(n).toLocaleString("ja-JP"); }
+function setMsg(t) { document.getElementById("msg").textContent = t; }
+
+function renderSelectors() {
+  var h = "", i;
+  for (i = 0; i < ITEMS.length; i++) {
+    h += '<button type="button" class="btn' + (selItem === i ? ' on' : '') + '" onclick="pickItem(' + i + ')">' + ITEMS[i][0] + '<br>' + yen(ITEMS[i][1]) + '</button>';
+  }
+  document.getElementById("itemsBox").innerHTML = h;
+
+  h = "";
+  for (i = 0; i < OPTS.length; i++) {
+    h += '<button type="button" class="btn' + (selOpts[i] ? ' on' : '') + '" onclick="toggleOpt(' + i + ')">' + OPTS[i][0] + '（+' + yen(OPTS[i][1]) + '）</button>';
+  }
+  document.getElementById("optsBox").innerHTML = h;
+
+  h = "";
+  for (i = 0; i < SILKS.length; i++) {
+    h += '<button type="button" class="btn' + (selSilk === SILKS[i][1] ? ' on' : '') + '" onclick="pickSilk(' + SILKS[i][1] + ')">' + SILKS[i][0] + '</button>';
+  }
+  document.getElementById("silkBox").innerHTML = h;
+}
+
+function pickItem(i) { selItem = i; renderSelectors(); }
+function toggleOpt(i) { selOpts[i] = !selOpts[i]; renderSelectors(); }
+function pickSilk(v) { selSilk = v; renderSelectors(); }
+
+function pushCart(name, basePrice) {
+  var i, extra = 0, labels = [];
+  for (i = 0; i < OPTS.length; i++) {
+    if (selOpts[i]) { extra += OPTS[i][1]; labels.push(OPTS[i][0] + "+" + OPTS[i][1]); }
+  }
+  if (selSilk > 0) { extra += selSilk; labels.push("絹・麻+" + selSilk); }
+  cart.push({ name: name, unit: basePrice + extra, labels: labels, qty: 1 });
+  selOpts = {}; selSilk = 0;
+  renderSelectors(); renderCart();
+  setMsg(name + " を追加しました");
+}
+
+function addSelected() { pushCart(ITEMS[selItem][0], ITEMS[selItem][1]); }
+
+function addManual() {
+  var n = document.getElementById("mName").value.replace(/^\s+|\s+$/g, "");
+  var p = Number(document.getElementById("mPrice").value);
+  if (!n) { setMsg("品目名を入力してください"); return; }
+  if (document.getElementById("mPrice").value === "" || isNaN(p) || p < 0) { setMsg("料金を入力してください"); return; }
+  pushCart(n, Math.round(p));
+  document.getElementById("mName").value = "";
+  document.getElementById("mPrice").value = "";
+}
+
+function changeQty(idx, d) {
+  if (!cart[idx]) return;
+  cart[idx].qty += d;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+
+function clearCart() { cart = []; renderCart(); setMsg("クリアしました"); }
+
+function renderCart() {
+  var i, qty = 0, sum = 0, h = "";
+  for (i = 0; i < cart.length; i++) {
+    var r = cart[i], line = r.unit * r.qty;
+    qty += r.qty; sum += line;
+    h += '<div class="cart-row"><div><b>' + r.name + '</b> ' + yen(line) + '</div>' +
+      '<div style="font-size:0.8rem;color:#475569;">' + (r.labels.length ? r.labels.join("、") : "オプションなし") + '</div>' +
+      '<div class="cart-ops"><button type="button" onclick="changeQty(' + i + ',-1)">-</button><span>' + r.qty + '</span>' +
+      '<button type="button" onclick="changeQty(' + i + ',1)">+</button></div></div>';
+  }
+  document.getElementById("cartBox").innerHTML = h || "カートは空です";
+  document.getElementById("qtyDisp").textContent = qty;
+  document.getElementById("yenDisp").textContent = yen(sum);
+  document.getElementById("laterDisp").style.display = document.getElementById("stainCheck").checked ? "block" : "none";
+}
+
+function copySummary() {
+  var i, qty = 0, sum = 0, lines = ["【ワシズクリーニング内訳（税込基準）】", "※シミは確認"];
+  for (i = 0; i < cart.length; i++) {
+    var r = cart[i], line = r.unit * r.qty;
+    qty += r.qty; sum += line;
+    lines.push("・" + r.name + (r.labels.length ? "（" + r.labels.join(" / ") + "）" : "") + " ×" + r.qty + " = " + yen(line));
+  }
+  lines.push("合計：" + qty + "点 / " + yen(sum));
+  if (document.getElementById("stainCheck").checked) lines.push("あとばらい：しみぬき（500〜3,000円）");
+  var txt = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { setMsg("コピーしました"); }, function () { fbCopy(txt); });
+  } else { fbCopy(txt); }
+}
+
+function fbCopy(txt) {
+  var ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); setMsg("コピーしました"); } catch (e) { setMsg("コピーできませんでした"); }
+  document.body.removeChild(ta);
+}
+
+renderSelectors();
+renderCart();
+</script>
+</body>
+</html>
