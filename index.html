@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>クリーニング料金計算ツール</title>
+  <title>ワシズクリーニング料金計算ツール</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -104,6 +104,52 @@
       font-size: 0.78rem;
       color: var(--muted);
       font-weight: 700;
+    }
+
+    .manual-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .manual-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .manual-add-btn {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 50px;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .manual-add-btn {
+      min-height: 50px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .opt-grid {
@@ -371,7 +417,7 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>クリーニング料金計算ツール</h1>
+      <h1>ワシズクリーニング料金計算ツール</h1>
       <div class="notice">※シミは確認 ／ 税込基準</div>
     </header>
 
@@ -442,6 +488,15 @@
           <span class="item-btn-name">毛布W</span>
           <span class="item-btn-price">3,500円〜</span>
         </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">手動で品目・料金を入力（税込）</div>
+      <div class="manual-row">
+        <input type="text" id="manualName" class="input-field" placeholder="品目名（例：制服ベスト）" />
+        <input type="number" id="manualPrice" class="input-field" placeholder="料金（円）" min="0" step="10" inputmode="numeric" />
+        <button type="button" id="manualAddBtn" class="manual-add-btn">手動追加</button>
       </div>
     </section>
 
@@ -562,6 +617,8 @@
     const silkGroup = document.getElementById("silkGroup");
     const cartList = document.getElementById("cartList");
     const stainLaterCheck = document.getElementById("stainLaterCheck");
+    const manualNameEl = document.getElementById("manualName");
+    const manualPriceEl = document.getElementById("manualPrice");
     const totalQtyEl = document.getElementById("totalQty");
     const totalYenEl = document.getElementById("totalYen");
     const laterBarText = document.getElementById("laterBarText");
@@ -588,10 +645,26 @@
       });
     }
 
+    function addEntryToCart(name, basePrice) {
+      const opts = OPTIONS.filter((o) => selectedOptIds.has(o.id));
+      const optLabels = opts.map((o) => `${o.name}+${o.price}`);
+      if (selectedSilk > 0) optLabels.push(`絹・麻+${selectedSilk}`);
+      const unitPrice = basePrice + opts.reduce((s, o) => s + o.price, 0) + selectedSilk;
+      const key = `${name}|${basePrice}|${optLabels.join(",")}`;
+      const existing = cart.find((r) => r.key === key);
+      if (existing) existing.qty += 1;
+      else cart.push({ key, name, unitPrice, optLabels, qty: 1 });
+      selectedOptIds.clear();
+      selectedSilk = 0;
+      updateSelectionUI();
+      renderCart();
+      showToast(`${name}を追加しました`);
+    }
+
     function buildSummaryText() {
       const totalQty = cart.reduce((s, r) => s + r.qty, 0);
       const totalYen = cart.reduce((s, r) => s + r.unitPrice * r.qty, 0);
-      const lines = ["【クリーニング内訳（税込基準）】", "※シミは確認"];
+      const lines = ["【ワシズクリーニング内訳（税込基準）】", "※シミは確認"];
       if (!cart.length) {
         lines.push("・明細なし");
       } else {
@@ -622,101 +695,4 @@
             </div>
             <div class="cart-actions">
               <button type="button" class="step-btn" data-idx="${idx}" data-op="dec">−</button>
-              <span class="qty-disp">${r.qty}</span>
-              <button type="button" class="step-btn" data-idx="${idx}" data-op="inc">＋</button>
-              <button type="button" class="del-btn" data-idx="${idx}" data-op="del">削除</button>
-            </div>
-          </div>
-        `).join("");
-      }
-      totalQtyEl.textContent = String(cart.reduce((s, r) => s + r.qty, 0));
-      totalYenEl.textContent = yen(cart.reduce((s, r) => s + r.unitPrice * r.qty, 0));
-      laterBarText.style.display = stainLaterCheck.checked ? "block" : "none";
-    }
-
-    itemGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest(".item-btn");
-      if (!btn) return;
-      selectedItemId = btn.dataset.id;
-      updateSelectionUI();
-    });
-
-    optGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest(".opt-btn");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      if (selectedOptIds.has(id)) selectedOptIds.delete(id);
-      else selectedOptIds.add(id);
-      updateSelectionUI();
-    });
-
-    silkGroup.addEventListener("click", (e) => {
-      const btn = e.target.closest(".seg-btn");
-      if (!btn) return;
-      selectedSilk = Number(btn.dataset.silk);
-      updateSelectionUI();
-    });
-
-    document.getElementById("addToCartBtn").addEventListener("click", () => {
-      const item = ITEMS.find((i) => i.id === selectedItemId);
-      if (!item) return;
-      const opts = OPTIONS.filter((o) => selectedOptIds.has(o.id));
-      const optLabels = opts.map((o) => `${o.name}+${o.price}`);
-      if (selectedSilk > 0) optLabels.push(`絹・麻+${selectedSilk}`);
-      const unitPrice = item.price + opts.reduce((s, o) => s + o.price, 0) + selectedSilk;
-      const key = `${item.id}|${optLabels.join(",")}`;
-      const existing = cart.find((r) => r.key === key);
-      if (existing) existing.qty += 1;
-      else cart.push({ key, name: item.name, unitPrice, optLabels, qty: 1 });
-      selectedOptIds.clear();
-      selectedSilk = 0;
-      updateSelectionUI();
-      renderCart();
-      showToast(`${item.name}を追加しました`);
-    });
-
-    cartList.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-idx]");
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const op = btn.dataset.op;
-      const row = cart[idx];
-      if (!row) return;
-      if (op === "inc") row.qty += 1;
-      else if (op === "dec") {
-        row.qty -= 1;
-        if (row.qty <= 0) cart.splice(idx, 1);
-      } else if (op === "del") {
-        cart.splice(idx, 1);
-      }
-      renderCart();
-    });
-
-    document.getElementById("clearCartBtn").addEventListener("click", () => {
-      cart.length = 0;
-      renderCart();
-      showToast("カートをクリアしました");
-    });
-
-    stainLaterCheck.addEventListener("change", renderCart);
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      const text = buildSummaryText();
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-      }
-      showToast("内訳をコピーしました");
-    });
-
-    updateSelectionUI();
-    renderCart();
-  </script>
-</body>
-</html>
+              <span class="qty-disp">${r.q
