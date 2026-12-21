@@ -20,12 +20,7 @@
       --bar-h: 158px;
       --radius: 14px;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       padding: 12px 10px calc(var(--bar-h) + 24px);
@@ -34,12 +29,7 @@
       color: var(--text);
       line-height: 1.4;
     }
-
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
+    .wrap { max-width: 720px; margin: 0 auto; }
     header, .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -47,371 +37,87 @@
       padding: 12px;
       margin-bottom: 10px;
     }
-
-    h1 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .notice {
-      margin-top: 4px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin: 0 0 8px;
-      color: var(--primary-dark);
-    }
-
-    .item-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
+    h1 { margin: 0; font-size: 1.15rem; }
+    .notice { margin-top: 4px; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .section-title { font-size: 0.95rem; font-weight: 800; margin: 0 0 8px; color: var(--primary-dark); }
+    .item-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .item-btn {
-      width: 100%;
-      min-height: 64px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
+      width: 100%; min-height: 64px; padding: 8px 10px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px;
     }
-
-    .item-btn.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .item-btn-name {
-      font-size: 0.92rem;
-      font-weight: 800;
-      word-break: break-word;
-    }
-
-    .item-btn-price {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .manual-row {
-      display: grid;
-      grid-template-columns: 1.4fr 0.8fr auto;
-      gap: 8px;
-      align-items: center;
-    }
-
+    .item-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .item-btn-name { font-size: 0.92rem; font-weight: 800; word-break: break-word; }
+    .item-btn-price { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .manual-row { display: grid; grid-template-columns: 1.4fr 0.8fr auto; gap: 8px; align-items: center; }
     @media (max-width: 520px) {
-      .manual-row {
-        grid-template-columns: 1fr 1fr;
-      }
-      .manual-add-btn {
-        grid-column: 1 / -1;
-      }
+      .manual-row { grid-template-columns: 1fr 1fr; }
+      .manual-add-btn { grid-column: 1 / -1; }
     }
-
     .input-field {
-      width: 100%;
-      min-height: 50px;
-      padding: 8px 12px;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-      background: var(--surface);
+      width: 100%; min-height: 50px; padding: 8px 12px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: var(--text); background: var(--surface);
     }
-
-    .input-field:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
+    .input-field:focus { outline: none; border-color: var(--primary); }
     .manual-add-btn {
-      min-height: 50px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--primary-dark);
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
+      min-height: 50px; padding: 0 16px; border: 0; border-radius: 12px;
+      background: var(--primary-dark); color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
-
-    .opt-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    .opt-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
     .opt-btn {
-      width: 100%;
-      min-height: 54px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.92rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      width: 100%; min-height: 54px; padding: 10px 12px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.92rem; font-weight: 700; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-
-    .opt-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
-    .seg-group {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
+    .opt-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .seg-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .seg-btn {
-      min-height: 54px;
-      padding: 8px 6px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
+      min-height: 54px; padding: 8px 6px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.92rem; font-weight: 800; cursor: pointer;
     }
-
-    .seg-btn.active {
-      border-color: var(--primary);
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .cart-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
+    .seg-btn.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .cart-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .btn-clear, .del-btn {
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1px solid #fca5a5;
-      background: var(--danger-soft);
-      color: var(--danger);
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
+      min-height: 44px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid #fca5a5; background: var(--danger-soft); color: var(--danger);
+      font-size: 0.9rem; font-weight: 800; cursor: pointer;
     }
-
-    .cart-empty {
-      padding: 14px;
-      text-align: center;
-      color: var(--muted);
-      background: var(--bg);
-      border-radius: 12px;
-      font-size: 0.9rem;
-    }
-
-    .cart-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-      background: #f8fafc;
-    }
-
-    .cart-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .cart-item-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-    }
-
-    .cart-item-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .cart-item-price {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      white-space: nowrap;
-    }
-
-    .cart-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .step-btn {
-      width: 52px;
-      height: 48px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 1.35rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .qty-disp {
-      min-width: 38px;
-      text-align: center;
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
-    .del-btn {
-      margin-left: auto;
-      min-height: 48px;
-    }
-
+    .cart-empty { padding: 14px; text-align: center; color: var(--muted); background: var(--bg); border-radius: 12px; font-size: 0.9rem; }
+    .cart-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; background: #f8fafc; }
+    .cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cart-item-title { font-size: 0.98rem; font-weight: 800; }
+    .cart-item-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .cart-item-price { font-size: 1rem; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+    .cart-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .step-btn { width: 52px; height: 48px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 1.35rem; font-weight: 800; cursor: pointer; }
+    .qty-disp { min-width: 38px; text-align: center; font-size: 1.05rem; font-weight: 800; }
+    .del-btn { margin-left: auto; min-height: 48px; }
     .check-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 54px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: 800;
+      display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px;
+      border-radius: 12px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; font-size: 0.95rem; font-weight: 800;
     }
-
-    .check-row input {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
+    .check-row input { width: 24px; height: 24px; flex-shrink: 0; }
     .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--surface);
-      border-top: 2px solid var(--border);
-      padding: 10px 10px 12px;
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
-      z-index: 30;
+      position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface);
+      border-top: 2px solid var(--border); padding: 10px 10px 12px;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14); z-index: 30;
     }
-
-    .bottom-inner {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .bottom-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .total-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .total-yen {
-      font-size: 1.38rem;
-      font-weight: 900;
-      color: var(--primary-dark);
-      line-height: 1.1;
-    }
-
-    .later-note {
-      font-size: 0.78rem;
-      color: var(--danger);
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .bottom-btns {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 8px;
-    }
-
-    .add-fixed-btn {
-      min-height: 54px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1.02rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .copy-btn {
-      min-height: 54px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--primary-dark);
-      color: #fff;
-      font-size: 0.98rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    .bottom-inner { max-width: 720px; margin: 0 auto; }
+    .bottom-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .total-meta { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .total-yen { font-size: 1.38rem; font-weight: 900; color: var(--primary-dark); line-height: 1.1; }
+    .later-note { font-size: 0.78rem; color: var(--danger); font-weight: 800; margin-top: 2px; }
+    .bottom-btns { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+    .add-fixed-btn { min-height: 54px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; }
+    .copy-btn { min-height: 54px; border: 0; border-radius: 12px; background: var(--primary-dark); color: #fff; font-size: 0.98rem; font-weight: 800; cursor: pointer; }
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--bar-h) + 12px);
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 40;
+      position: fixed; left: 50%; bottom: calc(var(--bar-h) + 12px); transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 40;
     }
-
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -424,70 +130,22 @@
     <section class="card">
       <div class="section-title">1. 品目を選ぶ（全16品目）</div>
       <div class="item-grid" id="itemGrid">
-        <button type="button" class="item-btn selected" data-id="y_shirt_hang">
-          <span class="item-btn-name">Yシャツ（立体）</span>
-          <span class="item-btn-price">600円</span>
-        </button>
-        <button type="button" class="item-btn" data-id="y_shirt_fold">
-          <span class="item-btn-name">Yシャツ（たたみ）</span>
-          <span class="item-btn-price">600円</span>
-        </button>
-        <button type="button" class="item-btn" data-id="color_shirt">
-          <span class="item-btn-name">カラーシャツ</span>
-          <span class="item-btn-price">800円</span>
-        </button>
-        <button type="button" class="item-btn" data-id="tie">
-          <span class="item-btn-name">ネクタイ</span>
-          <span class="item-btn-price">1,200円</span>
-        </button>
-        <button type="button" class="item-btn" data-id="blazer">
-          <span class="item-btn-name">ブレザー・ジャケット</span>
-          <span class="item-btn-price">2,000円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="pants">
-          <span class="item-btn-name">ズボン・パンツ</span>
-          <span class="item-btn-price">1,200円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="skirt">
-          <span class="item-btn-name">スカート</span>
-          <span class="item-btn-price">1,200円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="sweater">
-          <span class="item-btn-name">セーター</span>
-          <span class="item-btn-price">1,200円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="jumper">
-          <span class="item-btn-name">ジャンパー</span>
-          <span class="item-btn-price">2,000円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="onepiece">
-          <span class="item-btn-name">ワンピース</span>
-          <span class="item-btn-price">2,000円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="half_coat">
-          <span class="item-btn-name">半コート</span>
-          <span class="item-btn-price">2,500円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="coat">
-          <span class="item-btn-name">コート</span>
-          <span class="item-btn-price">3,500円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="down_jacket">
-          <span class="item-btn-name">ダウンジャケット</span>
-          <span class="item-btn-price">3,500円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="down_coat">
-          <span class="item-btn-name">ダウンコート</span>
-          <span class="item-btn-price">4,500円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="blanket_s">
-          <span class="item-btn-name">毛布S</span>
-          <span class="item-btn-price">2,500円〜</span>
-        </button>
-        <button type="button" class="item-btn" data-id="blanket_w">
-          <span class="item-btn-name">毛布W</span>
-          <span class="item-btn-price">3,500円〜</span>
-        </button>
+        <button type="button" class="item-btn selected" data-id="y_shirt_hang"><span class="item-btn-name">Yシャツ（立体）</span><span class="item-btn-price">600円</span></button>
+        <button type="button" class="item-btn" data-id="y_shirt_fold"><span class="item-btn-name">Yシャツ（たたみ）</span><span class="item-btn-price">600円</span></button>
+        <button type="button" class="item-btn" data-id="color_shirt"><span class="item-btn-name">カラーシャツ</span><span class="item-btn-price">800円</span></button>
+        <button type="button" class="item-btn" data-id="tie"><span class="item-btn-name">ネクタイ</span><span class="item-btn-price">1,200円</span></button>
+        <button type="button" class="item-btn" data-id="blazer"><span class="item-btn-name">ブレザー・ジャケット</span><span class="item-btn-price">2,000円〜</span></button>
+        <button type="button" class="item-btn" data-id="pants"><span class="item-btn-name">ズボン・パンツ</span><span class="item-btn-price">1,200円〜</span></button>
+        <button type="button" class="item-btn" data-id="skirt"><span class="item-btn-name">スカート</span><span class="item-btn-price">1,200円〜</span></button>
+        <button type="button" class="item-btn" data-id="sweater"><span class="item-btn-name">セーター</span><span class="item-btn-price">1,200円〜</span></button>
+        <button type="button" class="item-btn" data-id="jumper"><span class="item-btn-name">ジャンパー</span><span class="item-btn-price">2,000円〜</span></button>
+        <button type="button" class="item-btn" data-id="onepiece"><span class="item-btn-name">ワンピース</span><span class="item-btn-price">2,000円〜</span></button>
+        <button type="button" class="item-btn" data-id="half_coat"><span class="item-btn-name">半コート</span><span class="item-btn-price">2,500円〜</span></button>
+        <button type="button" class="item-btn" data-id="coat"><span class="item-btn-name">コート</span><span class="item-btn-price">3,500円〜</span></button>
+        <button type="button" class="item-btn" data-id="down_jacket"><span class="item-btn-name">ダウンジャケット</span><span class="item-btn-price">3,500円〜</span></button>
+        <button type="button" class="item-btn" data-id="down_coat"><span class="item-btn-name">ダウンコート</span><span class="item-btn-price">4,500円〜</span></button>
+        <button type="button" class="item-btn" data-id="blanket_s"><span class="item-btn-name">毛布S</span><span class="item-btn-price">2,500円〜</span></button>
+        <button type="button" class="item-btn" data-id="blanket_w"><span class="item-btn-name">毛布W</span><span class="item-btn-price">3,500円〜</span></button>
       </div>
     </section>
 
@@ -503,34 +161,13 @@
     <section class="card">
       <div class="section-title">2. オプションを選ぶ（複数選択可）</div>
       <div class="opt-grid" id="optGrid">
-        <button type="button" class="opt-btn" data-id="hood">
-          <span>フード付き</span>
-          <span>+¥500</span>
-        </button>
-        <button type="button" class="opt-btn" data-id="long">
-          <span>ロング丈</span>
-          <span>+¥500</span>
-        </button>
-        <button type="button" class="opt-btn" data-id="brand">
-          <span>ハイブランド</span>
-          <span>+¥1,000</span>
-        </button>
-        <button type="button" class="opt-btn" data-id="cashmere">
-          <span>カシミア</span>
-          <span>+¥1,000</span>
-        </button>
-        <button type="button" class="opt-btn" data-id="pleats">
-          <span>プリーツ</span>
-          <span>+¥500</span>
-        </button>
-        <button type="button" class="opt-btn" data-id="fur">
-          <span>ファー</span>
-          <span>+¥2,000</span>
-        </button>
-        <button type="button" class="opt-btn" data-id="beads">
-          <span>ビーズ・デリケート洗い / 単品洗い / 手洗い</span>
-          <span>+¥2,000</span>
-        </button>
+        <button type="button" class="opt-btn" data-id="hood"><span>フード付き</span><span>+¥500</span></button>
+        <button type="button" class="opt-btn" data-id="long"><span>ロング丈</span><span>+¥500</span></button>
+        <button type="button" class="opt-btn" data-id="brand"><span>ハイブランド</span><span>+¥1,000</span></button>
+        <button type="button" class="opt-btn" data-id="cashmere"><span>カシミア</span><span>+¥1,000</span></button>
+        <button type="button" class="opt-btn" data-id="pleats"><span>プリーツ</span><span>+¥500</span></button>
+        <button type="button" class="opt-btn" data-id="fur"><span>ファー</span><span>+¥2,000</span></button>
+        <button type="button" class="opt-btn" data-id="beads"><span>ビーズ・デリケート洗い / 単品洗い / 手洗い</span><span>+¥2,000</span></button>
       </div>
 
       <div class="section-title">3. 絹・麻（排他選択）</div>
@@ -578,7 +215,7 @@
   <div class="toast" id="toast">コピーしました</div>
 
   <script>
-    const ITEMS = [
+    var ITEMS = [
       { id: "y_shirt_hang", name: "Yシャツ（立体）", price: 600 },
       { id: "y_shirt_fold", name: "Yシャツ（たたみ）", price: 600 },
       { id: "color_shirt", name: "カラーシャツ", price: 800 },
@@ -597,7 +234,7 @@
       { id: "blanket_w", name: "毛布W", price: 3500 }
     ];
 
-    const OPTIONS = [
+    var OPTIONS = [
       { id: "hood", name: "フード付き", price: 500 },
       { id: "long", name: "ロング丈", price: 500 },
       { id: "brand", name: "ハイブランド", price: 1000 },
@@ -607,73 +244,108 @@
       { id: "beads", name: "ビーズ・デリケート洗い / 単品洗い / 手洗い", price: 2000 }
     ];
 
-    let selectedItemId = "y_shirt_hang";
-    const selectedOptIds = new Set();
-    let selectedSilk = 0;
-    const cart = [];
+    var selectedItemId = "y_shirt_hang";
+    var selectedOptIds = {};
+    var selectedSilk = 0;
+    var cart = [];
+    var toastTimer = null;
 
-    const itemGrid = document.getElementById("itemGrid");
-    const optGrid = document.getElementById("optGrid");
-    const silkGroup = document.getElementById("silkGroup");
-    const cartList = document.getElementById("cartList");
-    const stainLaterCheck = document.getElementById("stainLaterCheck");
-    const manualNameEl = document.getElementById("manualName");
-    const manualPriceEl = document.getElementById("manualPrice");
-    const totalQtyEl = document.getElementById("totalQty");
-    const totalYenEl = document.getElementById("totalYen");
-    const laterBarText = document.getElementById("laterBarText");
-    const toast = document.getElementById("toast");
+    var itemGrid = document.getElementById("itemGrid");
+    var optGrid = document.getElementById("optGrid");
+    var silkGroup = document.getElementById("silkGroup");
+    var cartList = document.getElementById("cartList");
+    var stainLaterCheck = document.getElementById("stainLaterCheck");
+    var manualNameEl = document.getElementById("manualName");
+    var manualPriceEl = document.getElementById("manualPrice");
+    var totalQtyEl = document.getElementById("totalQty");
+    var totalYenEl = document.getElementById("totalYen");
+    var laterBarText = document.getElementById("laterBarText");
+    var toast = document.getElementById("toast");
 
-    const yen = (n) => "¥" + Number(n).toLocaleString("ja-JP");
+    function yen(n) {
+      return "¥" + Number(n).toLocaleString("ja-JP");
+    }
 
     function showToast(msg) {
       toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+      toast.className = "toast show";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.className = "toast";
+      }, 1800);
     }
 
     function updateSelectionUI() {
-      itemGrid.querySelectorAll(".item-btn").forEach((btn) => {
-        btn.classList.toggle("selected", btn.dataset.id === selectedItemId);
-      });
-      optGrid.querySelectorAll(".opt-btn").forEach((btn) => {
-        btn.classList.toggle("active", selectedOptIds.has(btn.dataset.id));
-      });
-      silkGroup.querySelectorAll(".seg-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.silk) === selectedSilk);
-      });
+      var itemBtns = itemGrid.querySelectorAll(".item-btn");
+      for (var i = 0; i < itemBtns.length; i++) {
+        var b = itemBtns[i];
+        b.className = "item-btn" + (b.getAttribute("data-id") === selectedItemId ? " selected" : "");
+      }
+      var optBtns = optGrid.querySelectorAll(".opt-btn");
+      for (var j = 0; j < optBtns.length; j++) {
+        var ob = optBtns[j];
+        var oid = ob.getAttribute("data-id");
+        ob.className = "opt-btn" + (selectedOptIds[oid] ? " active" : "");
+      }
+      var segBtns = silkGroup.querySelectorAll(".seg-btn");
+      for (var k = 0; k < segBtns.length; k++) {
+        var sb = segBtns[k];
+        sb.className = "seg-btn" + (Number(sb.getAttribute("data-silk")) === selectedSilk ? " active" : "");
+      }
     }
 
     function addEntryToCart(name, basePrice) {
-      const opts = OPTIONS.filter((o) => selectedOptIds.has(o.id));
-      const optLabels = opts.map((o) => `${o.name}+${o.price}`);
-      if (selectedSilk > 0) optLabels.push(`絹・麻+${selectedSilk}`);
-      const unitPrice = basePrice + opts.reduce((s, o) => s + o.price, 0) + selectedSilk;
-      const key = `${name}|${basePrice}|${optLabels.join(",")}`;
-      const existing = cart.find((r) => r.key === key);
-      if (existing) existing.qty += 1;
-      else cart.push({ key, name, unitPrice, optLabels, qty: 1 });
-      selectedOptIds.clear();
+      var opts = [];
+      var optPrice = 0;
+      var optLabels = [];
+      for (var i = 0; i < OPTIONS.length; i++) {
+        var o = OPTIONS[i];
+        if (selectedOptIds[o.id]) {
+          opts.push(o);
+          optPrice += o.price;
+          optLabels.push(o.name + "+" + o.price);
+        }
+      }
+      if (selectedSilk > 0) {
+        optPrice += selectedSilk;
+        optLabels.push("絹・麻+" + selectedSilk);
+      }
+      var unitPrice = basePrice + optPrice;
+      var key = name + "|" + basePrice + "|" + optLabels.join(",");
+      var found = null;
+      for (var j = 0; j < cart.length; j++) {
+        if (cart[j].key === key) { found = cart[j]; break; }
+      }
+      if (found) {
+        found.qty += 1;
+      } else {
+        cart.push({ key: key, name: name, unitPrice: unitPrice, optLabels: optLabels, qty: 1 });
+      }
+      selectedOptIds = {};
       selectedSilk = 0;
       updateSelectionUI();
       renderCart();
-      showToast(`${name}を追加しました`);
+      showToast(name + "を追加しました");
     }
 
     function buildSummaryText() {
-      const totalQty = cart.reduce((s, r) => s + r.qty, 0);
-      const totalYen = cart.reduce((s, r) => s + r.unitPrice * r.qty, 0);
-      const lines = ["【ワシズクリーニング内訳（税込基準）】", "※シミは確認"];
-      if (!cart.length) {
+      var totalQty = 0;
+      var totalYen = 0;
+      for (var i = 0; i < cart.length; i++) {
+        totalQty += cart[i].qty;
+        totalYen += cart[i].unitPrice * cart[i].qty;
+      }
+      var lines = ["【ワシズクリーニング内訳（税込基準）】", "※シミは確認"];
+      if (cart.length === 0) {
         lines.push("・明細なし");
       } else {
-        cart.forEach((r) => {
-          const detail = r.optLabels.length ? `（${r.optLabels.join(" / ")}）` : "";
-          lines.push(`・${r.name}${detail} ×${r.qty} = ${yen(r.unitPrice * r.qty)}`);
-        });
+        for (var j = 0; j < cart.length; j++) {
+          var r = cart[j];
+          var detail = r.optLabels.length ? "（" + r.optLabels.join(" / ") + "）" : "";
+          lines.push("・" + r.name + detail + " ×" + r.qty + " = " + yen(r.unitPrice * r.qty));
+        }
       }
-      lines.push(`合計：${totalQty}点 / ${yen(totalYen)}`);
+      lines.push("合計：" + totalQty + "点 / " + yen(totalYen));
       if (stainLaterCheck.checked) {
         lines.push("あとばらい：しみぬき（500〜3,000円・合計別枠）");
       }
@@ -681,18 +353,54 @@
     }
 
     function renderCart() {
-      if (!cart.length) {
+      var totalQty = 0;
+      var totalYen = 0;
+      if (cart.length === 0) {
         cartList.innerHTML = '<div class="cart-empty">品目とオプションを選んで「カートに追加」を押してください。</div>';
       } else {
-        cartList.innerHTML = cart.map((r, idx) => `
-          <div class="cart-item">
-            <div class="cart-item-top">
-              <div>
-                <div class="cart-item-title">${r.name}</div>
-                <div class="cart-item-sub">${r.optLabels.length ? r.optLabels.join("、") : "オプションなし"}（単価 ${yen(r.unitPrice)}）</div>
-              </div>
-              <div class="cart-item-price">${yen(r.unitPrice * r.qty)}</div>
-            </div>
-            <div class="cart-actions">
-              <button type="button" class="step-btn" data-idx="${idx}" data-op="dec">−</button>
-              <span class="qty-disp">${r.q
+        var html = "";
+        for (var i = 0; i < cart.length; i++) {
+          var r = cart[i];
+          var lineTotal = r.unitPrice * r.qty;
+          totalQty += r.qty;
+          totalYen += lineTotal;
+          var sub = r.optLabels.length ? r.optLabels.join("、") : "オプションなし";
+          html += '<div class="cart-item">' +
+            '<div class="cart-item-top">' +
+              '<div>' +
+                '<div class="cart-item-title">' + r.name + '</div>' +
+                '<div class="cart-item-sub">' + sub + '（単価 ' + yen(r.unitPrice) + '）</div>' +
+              '</div>' +
+              '<div class="cart-item-price">' + yen(lineTotal) + '</div>' +
+            '</div>' +
+            '<div class="cart-actions">' +
+              '<button type="button" class="step-btn" data-idx="' + i + '" data-op="dec">−</button>' +
+              '<span class="qty-disp">' + r.qty + '</span>' +
+              '<button type="button" class="step-btn" data-idx="' + i + '" data-op="inc">＋</button>' +
+              '<button type="button" class="del-btn" data-idx="' + i + '" data-op="del">削除</button>' +
+            '</div>' +
+          '</div>';
+        }
+        cartList.innerHTML = html;
+      }
+      totalQtyEl.textContent = String(totalQty);
+      totalYenEl.textContent = yen(totalYen);
+      laterBarText.style.display = stainLaterCheck.checked ? "block" : "none";
+    }
+
+    itemGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest(".item-btn") : null;
+      if (!btn) return;
+      selectedItemId = btn.getAttribute("data-id");
+      updateSelectionUI();
+    });
+
+    document.getElementById("manualAddBtn").addEventListener("click", function () {
+      var name = (manualNameEl.value || "").replace(/^\s+|\s+$/g, "");
+      var price = Number(manualPriceEl.value);
+      if (!name) {
+        showToast("品目名を入力してください");
+        manualNameEl.focus();
+        return;
+      }
+      if (manualPriceEl.value === "" || !isF
