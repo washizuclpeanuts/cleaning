@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 12px 10px 190px;
+      margin: 0; padding: 12px 10px 195px;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
       background: #f1f5f9; color: #0f172a;
     }
@@ -50,12 +50,40 @@
     .bar-in { max-width: 720px; margin: 0 auto; }
     .bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .total { font-size: 1.35rem; font-weight: 900; color: #0369a1; }
-    .bar-btns { display: grid; grid-template-columns: 1.2fr 0.9fr 1.1fr; gap: 6px; }
-    .bar-btns .btn { padding: 8px 6px; font-size: 0.85rem; text-align: center; }
+    .bar-btns { display: grid; grid-template-columns: 1.15fr 0.8fr 0.85fr 0.95fr; gap: 5px; }
+    .bar-btns .btn { padding: 8px 4px; font-size: 0.82rem; text-align: center; }
     .primary { background: #0284c7; color: #fff; border-color: #0284c7; }
     .danger { background: #dc2626; color: #fff; border-color: #dc2626; }
     .dark { background: #0369a1; color: #fff; border-color: #0369a1; }
+    .printbtn { background: #0f766e; color: #fff; border-color: #0f766e; }
     #msg { font-size: 0.85rem; font-weight: 700; color: #0369a1; margin-top: 6px; min-height: 1.2em; }
+
+    /* MP-B20 (58mm幅) 印刷専用エリア */
+    #receiptPrint { display: none; }
+    @page { size: 58mm auto; margin: 0; }
+    @media print {
+      body { margin: 0; padding: 0; background: #fff; }
+      .wrap, .bar { display: none !important; }
+      #receiptPrint {
+        display: block !important;
+        width: 48mm;
+        margin: 0 auto;
+        padding: 3mm 1mm 8mm;
+        color: #000;
+        font-family: "Hiragino Kaku Gothic ProN", "Meiryo", monospace;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .rc-head { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 4px; margin-bottom: 6px; }
+      .rc-shop { font-size: 13px; font-weight: 800; }
+      .rc-note { font-size: 10px; }
+      .rc-line { border-bottom: 1px dotted #666; padding: 3px 0; }
+      .rc-row { display: flex; justify-content: space-between; gap: 4px; }
+      .rc-opt { font-size: 9.5px; padding-left: 6px; }
+      .rc-tot { border-top: 1px dashed #000; margin-top: 6px; padding-top: 6px; font-weight: 800; font-size: 12px; }
+      .rc-later { margin-top: 4px; font-size: 10.5px; font-weight: 800; }
+      .rc-foot { text-align: center; margin-top: 10px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -107,10 +135,13 @@
     <div class="bar-btns">
       <button type="button" class="btn primary" onclick="addSelected()">カートに追加</button>
       <button type="button" class="btn danger" onclick="clearCart()">全クリア</button>
-      <button type="button" class="btn dark" onclick="copySummary()">内訳をコピー</button>
+      <button type="button" class="btn dark" onclick="copySummary()">コピー</button>
+      <button type="button" class="btn printbtn" onclick="printReceipt()">レシート印刷</button>
     </div>
   </div>
 </div>
+
+<div id="receiptPrint"></div>
 
 <script>
 var ITEMS = [
@@ -140,11 +171,7 @@ function getCurrentSelection() {
     if (selOpts[i]) { extra += OPTS[i][1]; labels.push(OPTS[i][0] + "+" + OPTS[i][1]); }
   }
   if (selSilk > 0) { extra += selSilk; labels.push("絹・麻+" + selSilk); }
-  return {
-    name: ITEMS[selItem][0],
-    unit: ITEMS[selItem][1] + extra,
-    labels: labels
-  };
+  return { name: ITEMS[selItem][0], unit: ITEMS[selItem][1] + extra, labels: labels };
 }
 
 function renderSelectors() {
@@ -171,24 +198,11 @@ function pickItem(i) {
   selItem = (selItem === i) ? -1 : i;
   renderSelectors();
   renderCart();
-  if (selItem >= 0) {
-    setMsg(ITEMS[selItem][0] + "（" + yen(ITEMS[selItem][1]) + "）を選択中");
-  } else {
-    setMsg("選択を解除しました");
-  }
+  setMsg(selItem >= 0 ? ITEMS[selItem][0] + "（" + yen(ITEMS[selItem][1]) + "）を選択中" : "選択を解除しました");
 }
 
-function toggleOpt(i) {
-  selOpts[i] = !selOpts[i];
-  renderSelectors();
-  renderCart();
-}
-
-function pickSilk(v) {
-  selSilk = (selSilk === v) ? 0 : v;
-  renderSelectors();
-  renderCart();
-}
+function toggleOpt(i) { selOpts[i] = !selOpts[i]; renderSelectors(); renderCart(); }
+function pickSilk(v) { selSilk = (selSilk === v) ? 0 : v; renderSelectors(); renderCart(); }
 
 function pushCart(name, basePrice) {
   var i, extra = 0, labels = [];
@@ -226,12 +240,8 @@ function changeQty(idx, d) {
 }
 
 function clearCart() {
-  cart = [];
-  selItem = -1;
-  selOpts = {};
-  selSilk = 0;
-  renderSelectors();
-  renderCart();
+  cart = []; selItem = -1; selOpts = {}; selSilk = 0;
+  renderSelectors(); renderCart();
   setMsg("すべてクリアしました");
 }
 
@@ -260,6 +270,35 @@ function renderCart() {
   document.getElementById("qtyDisp").textContent = qty;
   document.getElementById("yenDisp").textContent = yen(sum);
   document.getElementById("laterDisp").style.display = document.getElementById("stainCheck").checked ? "block" : "none";
+}
+
+function nowText() {
+  var d = new Date();
+  var z = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "/" + z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+}
+
+function buildReceiptHtml() {
+  var i, qty = 0, sum = 0, rows = "";
+  for (i = 0; i < cart.length; i++) {
+    var r = cart[i], line = r.unit * r.qty;
+    qty += r.qty; sum += line;
+    rows += '<div class="rc-line"><div class="rc-row"><span>' + r.name + ' ×' + r.qty + '</span><span>' + yen(line) + '</span></div>' +
+      (r.labels.length ? '<div class="rc-opt">' + r.labels.join(" / ") + '</div>' : '') + '</div>';
+  }
+  var later = document.getElementById("stainCheck").checked
+    ? '<div class="rc-later">あとばらい：しみぬき（500〜3,000円）</div>' : '';
+  return '<div class="rc-head"><div class="rc-shop">ワシズクリーニング</div><div class="rc-note">' + nowText() + ' ／ 税込基準</div><div class="rc-note">※シミは確認</div></div>' +
+    rows +
+    '<div class="rc-tot"><div class="rc-row"><span>合計 ' + qty + '点</span><span>' + yen(sum) + '</span></div></div>' +
+    later +
+    '<div class="rc-foot">ありがとうございました</div>';
+}
+
+function printReceipt() {
+  if (!cart.length) { setMsg("カートに品目を追加してから印刷してください"); return; }
+  document.getElementById("receiptPrint").innerHTML = buildReceiptHtml();
+  window.print();
 }
 
 function copySummary() {
