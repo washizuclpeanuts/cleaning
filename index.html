@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 12px 10px 180px;
+      margin: 0; padding: 12px 10px 190px;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
       background: #f1f5f9; color: #0f172a;
     }
@@ -36,6 +36,10 @@
       border-radius: 10px; font-size: 0.95rem; width: 100%;
     }
     .manual .btn { grid-column: 1 / -1; text-align: center; background: #0369a1; color: #fff; border-color: #0369a1; }
+    .preview-row {
+      border: 2px dashed #0284c7; border-radius: 10px; padding: 10px;
+      margin-bottom: 8px; background: #f0f9ff;
+    }
     .cart-row { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
     .cart-ops { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
     .cart-ops button { min-width: 48px; min-height: 44px; font-size: 1rem; font-weight: 800; }
@@ -46,9 +50,11 @@
     .bar-in { max-width: 720px; margin: 0 auto; }
     .bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .total { font-size: 1.35rem; font-weight: 900; color: #0369a1; }
-    .bar-btns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
-    .primary { background: #0284c7; color: #fff; border-color: #0284c7; text-align: center; }
-    .dark { background: #0369a1; color: #fff; border-color: #0369a1; text-align: center; }
+    .bar-btns { display: grid; grid-template-columns: 1.2fr 0.9fr 1.1fr; gap: 6px; }
+    .bar-btns .btn { padding: 8px 6px; font-size: 0.85rem; text-align: center; }
+    .primary { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .dark { background: #0369a1; color: #fff; border-color: #0369a1; }
     #msg { font-size: 0.85rem; font-weight: 700; color: #0369a1; margin-top: 6px; min-height: 1.2em; }
   </style>
 </head>
@@ -61,7 +67,7 @@
   </div>
 
   <div class="card">
-    <div class="title">1. 品目を選ぶ</div>
+    <div class="title">1. 品目を選ぶ（再タップで解除）</div>
     <div class="grid2" id="itemsBox"></div>
   </div>
 
@@ -86,7 +92,7 @@
     <label style="display:block;margin-bottom:8px;font-weight:700;">
       <input type="checkbox" id="stainCheck" onchange="renderCart()" /> しみぬき（あとばらい：500〜3,000円）
     </label>
-    <button type="button" class="btn" style="margin-bottom:8px;text-align:center;" onclick="clearCart()">全クリア</button>
+    <div id="previewBox"></div>
     <div id="cartBox"></div>
   </div>
 </div>
@@ -100,6 +106,7 @@
     <div id="laterDisp" style="display:none;color:#b91c1c;font-size:0.8rem;font-weight:800;margin-bottom:6px;">あとばらい：しみぬき（500〜3,000円）</div>
     <div class="bar-btns">
       <button type="button" class="btn primary" onclick="addSelected()">カートに追加</button>
+      <button type="button" class="btn danger" onclick="clearCart()">全クリア</button>
       <button type="button" class="btn dark" onclick="copySummary()">内訳をコピー</button>
     </div>
   </div>
@@ -118,13 +125,27 @@ var OPTS = [
 ];
 var SILKS = [["なし", 0], ["+500円", 500], ["+1,000円", 1000]];
 
-var selItem = 0;
+var selItem = -1;
 var selOpts = {};
 var selSilk = 0;
 var cart = [];
 
 function yen(n) { return "¥" + Number(n).toLocaleString("ja-JP"); }
 function setMsg(t) { document.getElementById("msg").textContent = t; }
+
+function getCurrentSelection() {
+  if (selItem < 0 || !ITEMS[selItem]) return null;
+  var i, extra = 0, labels = [];
+  for (i = 0; i < OPTS.length; i++) {
+    if (selOpts[i]) { extra += OPTS[i][1]; labels.push(OPTS[i][0] + "+" + OPTS[i][1]); }
+  }
+  if (selSilk > 0) { extra += selSilk; labels.push("絹・麻+" + selSilk); }
+  return {
+    name: ITEMS[selItem][0],
+    unit: ITEMS[selItem][1] + extra,
+    labels: labels
+  };
+}
 
 function renderSelectors() {
   var h = "", i;
@@ -146,9 +167,28 @@ function renderSelectors() {
   document.getElementById("silkBox").innerHTML = h;
 }
 
-function pickItem(i) { selItem = i; renderSelectors(); }
-function toggleOpt(i) { selOpts[i] = !selOpts[i]; renderSelectors(); }
-function pickSilk(v) { selSilk = v; renderSelectors(); }
+function pickItem(i) {
+  selItem = (selItem === i) ? -1 : i;
+  renderSelectors();
+  renderCart();
+  if (selItem >= 0) {
+    setMsg(ITEMS[selItem][0] + "（" + yen(ITEMS[selItem][1]) + "）を選択中");
+  } else {
+    setMsg("選択を解除しました");
+  }
+}
+
+function toggleOpt(i) {
+  selOpts[i] = !selOpts[i];
+  renderSelectors();
+  renderCart();
+}
+
+function pickSilk(v) {
+  selSilk = (selSilk === v) ? 0 : v;
+  renderSelectors();
+  renderCart();
+}
 
 function pushCart(name, basePrice) {
   var i, extra = 0, labels = [];
@@ -157,12 +197,16 @@ function pushCart(name, basePrice) {
   }
   if (selSilk > 0) { extra += selSilk; labels.push("絹・麻+" + selSilk); }
   cart.push({ name: name, unit: basePrice + extra, labels: labels, qty: 1 });
-  selOpts = {}; selSilk = 0;
-  renderSelectors(); renderCart();
-  setMsg(name + " を追加しました");
+  selItem = -1; selOpts = {}; selSilk = 0;
+  renderSelectors();
+  renderCart();
+  setMsg(name + " をカートに追加しました");
 }
 
-function addSelected() { pushCart(ITEMS[selItem][0], ITEMS[selItem][1]); }
+function addSelected() {
+  if (selItem < 0) { setMsg("品目を選んでください"); return; }
+  pushCart(ITEMS[selItem][0], ITEMS[selItem][1]);
+}
 
 function addManual() {
   var n = document.getElementById("mName").value.replace(/^\s+|\s+$/g, "");
@@ -181,9 +225,28 @@ function changeQty(idx, d) {
   renderCart();
 }
 
-function clearCart() { cart = []; renderCart(); setMsg("クリアしました"); }
+function clearCart() {
+  cart = [];
+  selItem = -1;
+  selOpts = {};
+  selSilk = 0;
+  renderSelectors();
+  renderCart();
+  setMsg("すべてクリアしました");
+}
 
 function renderCart() {
+  var cur = getCurrentSelection();
+  var ph = "";
+  if (cur) {
+    ph = '<div class="preview-row">' +
+      '<div style="font-size:0.75rem;font-weight:800;color:#0284c7;margin-bottom:2px;">選択中の単品（追加前）</div>' +
+      '<div><b>' + cur.name + '</b> ' + yen(cur.unit) + '</div>' +
+      '<div style="font-size:0.8rem;color:#475569;">' + (cur.labels.length ? cur.labels.join("、") : "オプションなし") + '</div>' +
+      '</div>';
+  }
+  document.getElementById("previewBox").innerHTML = ph;
+
   var i, qty = 0, sum = 0, h = "";
   for (i = 0; i < cart.length; i++) {
     var r = cart[i], line = r.unit * r.qty;
@@ -193,7 +256,7 @@ function renderCart() {
       '<div class="cart-ops"><button type="button" onclick="changeQty(' + i + ',-1)">-</button><span>' + r.qty + '</span>' +
       '<button type="button" onclick="changeQty(' + i + ',1)">+</button></div></div>';
   }
-  document.getElementById("cartBox").innerHTML = h || "カートは空です";
+  document.getElementById("cartBox").innerHTML = h || (cur ? "" : "カートは空です");
   document.getElementById("qtyDisp").textContent = qty;
   document.getElementById("yenDisp").textContent = yen(sum);
   document.getElementById("laterDisp").style.display = document.getElementById("stainCheck").checked ? "block" : "none";
