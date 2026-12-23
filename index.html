@@ -171,6 +171,7 @@
 <script>
 // ★ここにGASのウェブアプリURLを貼り付けてください
 var GAS_URL = "ここにGASのウェブアプリURLを貼る";
+var SHOP_TEL = "078-861-0619";
 
 var ITEMS = [
   ["Yシャツ（立体）", 600], ["Yシャツ（たたみ）", 600], ["カラーシャツ", 800], ["ネクタイ", 1200],
@@ -324,10 +325,22 @@ function renderCart() {
   document.getElementById("laterDisp").style.display = document.getElementById("stainCheck").checked ? "block" : "none";
 }
 
+function formatDateYmd(d) {
+  var z = function (n) { return (n < 10 ? "0" : "") + n; };
+  var days = ["日", "月", "火", "水", "木", "金", "土"];
+  return d.getFullYear() + "/" + z(d.getMonth() + 1) + "/" + z(d.getDate()) + "(" + days[d.getDay()] + ")";
+}
+
 function nowText() {
   var d = new Date();
   var z = function (n) { return (n < 10 ? "0" : "") + n; };
-  return d.getFullYear() + "/" + z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+  return formatDateYmd(d) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+}
+
+function dueDateText() {
+  var d = new Date();
+  d.setDate(d.getDate() + 7);
+  return formatDateYmd(d);
 }
 
 function buildReceiptHtml(copyNo, totalCopies, noStr) {
@@ -344,8 +357,11 @@ function buildReceiptHtml(copyNo, totalCopies, noStr) {
   var custLine = cust ? '<div class="rc-note">様名/メモ：' + cust + '</div>' : '';
   return '<div class="rc-head">' +
     '<div class="rc-shop">ワシズクリーニング</div>' +
+    '<div class="rc-note">TEL ' + SHOP_TEL + '</div>' +
     '<div class="rc-no">No.' + noStr + '</div>' +
-    '<div class="rc-note">' + nowText() + ' ／ 税込基準（' + copyNo + '/' + totalCopies + '）</div>' +
+    '<div class="rc-note">受付：' + nowText() + '</div>' +
+    '<div class="rc-note"><b>お渡し予定：' + dueDateText() + '</b></div>' +
+    '<div class="rc-note">税込基準（' + copyNo + '/' + totalCopies + '）</div>' +
     '<div class="rc-note">※シミは確認</div>' +
     custLine +
     '</div>' +
@@ -384,6 +400,8 @@ function saveToSheet() {
   var payload = {
     no: noStr,
     timestamp: nowText(),
+    dueDate: dueDateText(),
+    tel: SHOP_TEL,
     customer: document.getElementById("custMemo").value.trim(),
     summary: parts.join(" / "),
     qty: qty,
@@ -408,7 +426,14 @@ function saveToSheet() {
 
 function copySummary() {
   var noStr = formatNo(getSlipNo());
-  var i, qty = 0, sum = 0, lines = ["【ワシズクリーニング内訳（税込基準）】", "No." + noStr, "※シミは確認"];
+  var i, qty = 0, sum = 0, lines = [
+    "【ワシズクリーニング内訳（税込基準）】",
+    "TEL " + SHOP_TEL,
+    "No." + noStr,
+    "受付：" + nowText(),
+    "お渡し予定：" + dueDateText(),
+    "※シミは確認"
+  ];
   for (i = 0; i < cart.length; i++) {
     var r = cart[i], line = r.unit * r.qty;
     qty += r.qty; sum += line;
